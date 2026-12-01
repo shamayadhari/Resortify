@@ -444,7 +444,7 @@ function Index() {
   };
 
   return (
-    <PublicLayout>
+    <PublicLayout showFooterCritters>
       {/* Opening */}
       <section
         onMouseMove={handleHeroMouseMove}
@@ -537,8 +537,8 @@ function Index() {
                       type="button"
                       onClick={() => handleQueryChange(active ? "" : chip)}
                       className={`cursor-pointer rounded-full border px-2.5 py-1 text-xs font-medium transition-colors ${active
-                          ? "border-forest bg-forest text-forest-foreground"
-                          : "border-border/80 bg-paper/85 text-foreground/85 hover:border-emerald/50 hover:bg-[#E7EFE9]/80"
+                        ? "border-forest bg-forest text-forest-foreground"
+                        : "border-border/80 bg-paper/85 text-foreground/85 hover:border-emerald/50 hover:bg-[#E7EFE9]/80"
                         }`}
                     >
                       {chip}
@@ -580,8 +580,8 @@ function Index() {
                         }
                       }}
                       className={`cursor-pointer rounded-2xl border p-4 backdrop-blur-md transition-all duration-300 hover:-translate-y-2 hover:scale-[1.03] hover:rotate-0 hover:bg-white/95 hover:shadow-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${isSelected
-                          ? "border-emerald/55 bg-white/95 shadow-xl ring-2 ring-emerald/30 lg:rotate-0"
-                          : `border-white/70 bg-white/80 shadow-[0_12px_32px_rgba(20,40,30,0.08)] ${card.tiltClass}`
+                        ? "border-emerald/55 bg-white/95 shadow-xl ring-2 ring-emerald/30 lg:rotate-0"
+                        : `border-white/70 bg-white/80 shadow-[0_12px_32px_rgba(20,40,30,0.08)] ${card.tiltClass}`
                         }`}
                     >
                       <div className="flex items-center justify-between gap-2">
@@ -615,8 +615,8 @@ function Index() {
                             <li
                               key={`${opt.num}-${opt.action}`}
                               className={`flex items-center justify-between gap-2 rounded-lg transition-colors ${isTopHighlighted
-                                  ? "-mx-1.5 bg-emerald/12 px-1.5 py-1 ring-1 ring-emerald/30"
-                                  : ""
+                                ? "-mx-1.5 bg-emerald/12 px-1.5 py-1 ring-1 ring-emerald/30"
+                                : ""
                                 }`}
                             >
                               <span className="flex items-center gap-1.5">
@@ -675,8 +675,8 @@ function Index() {
                 key={n.label}
                 style={{ transitionDelay: `${i * 80}ms` }}
                 className={`transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${nextLivesReveal.inView
-                    ? "translate-y-0 scale-100 opacity-100"
-                    : "translate-y-7 scale-[0.97] opacity-0"
+                  ? "translate-y-0 scale-100 opacity-100"
+                  : "translate-y-7 scale-[0.97] opacity-0"
                   }`}
               >
                 <div
@@ -691,8 +691,8 @@ function Index() {
                     }
                   }}
                   className={`group flex h-full cursor-pointer flex-col justify-between rounded-3xl border p-7 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${isOpen
-                      ? "-translate-y-1 border-emerald/55 bg-[#E7EFE9] shadow-lift ring-1 ring-emerald/30"
-                      : "border-border bg-paper shadow-soft hover:-translate-y-1.5 hover:border-emerald/45 hover:bg-[#E7EFE9]/70 hover:shadow-lift"
+                    ? "-translate-y-1 border-emerald/55 bg-[#E7EFE9] shadow-lift ring-1 ring-emerald/30"
+                    : "border-border bg-paper shadow-soft hover:-translate-y-1.5 hover:border-emerald/45 hover:bg-[#E7EFE9]/70 hover:shadow-lift"
                     }`}
                 >
                   <div>
@@ -754,8 +754,8 @@ function Index() {
                   key={p.title}
                   style={{ transitionDelay: `${i * 75}ms` }}
                   className={`transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${pillarsReveal.inView
-                      ? "translate-y-0 scale-100 opacity-100"
-                      : "translate-y-6 scale-[0.97] opacity-0"
+                    ? "translate-y-0 scale-100 opacity-100"
+                    : "translate-y-6 scale-[0.97] opacity-0"
                     }`}
                 >
                   <div className="group h-full rounded-2xl border border-forest-foreground/10 bg-forest-foreground/[0.04] p-6 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 hover:border-emerald/45 hover:bg-forest-foreground/[0.08]">
@@ -776,8 +776,8 @@ function Index() {
       <section ref={ctaReveal.ref} className="container-page overflow-x-clip py-20 md:py-28">
         <div
           className={`flex flex-col items-start justify-between gap-8 rounded-[2rem] border border-border bg-paper p-8 shadow-soft transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] md:flex-row md:items-center md:p-12 ${ctaReveal.inView
-              ? "translate-y-0 scale-100 opacity-100"
-              : "translate-y-7 scale-[0.98] opacity-0"
+            ? "translate-y-0 scale-100 opacity-100"
+            : "translate-y-7 scale-[0.98] opacity-0"
             }`}
         >
           <div className="max-w-xl">

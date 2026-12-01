@@ -3,12 +3,18 @@ import type { ReactNode } from "react";
 import { SiteFooter } from "./SiteFooter";
 import { SiteHeader } from "./SiteHeader";
 
-export function PublicLayout({ children }: { children: ReactNode }) {
+export function PublicLayout({
+  children,
+  showFooterCritters = false,
+}: {
+  children: ReactNode;
+  showFooterCritters?: boolean | undefined;
+}) {
   return (
     <div className="flex min-h-screen flex-col">
       <SiteHeader />
       <main className="flex-1">{children}</main>
-      <SiteFooter />
+      <SiteFooter showCritters={showFooterCritters} />
     </div>
   );
 }

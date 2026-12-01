@@ -329,9 +329,6 @@ export function EcoRunnerGame({
 
       if (isInteractiveFormFocus(e.target, e.code !== "Space")) return;
       if (isInteractiveFormFocus(document.activeElement, e.code !== "Space")) return;
-      if (document.activeElement instanceof HTMLElement && document.activeElement.closest("[data-arcade-game='bindrop']")) {
-        return;
-      }
 
       e.preventDefault();
       if (isJumpKey && !e.repeat) {

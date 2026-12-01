@@ -88,8 +88,11 @@ function Profile() {
   return (
     <div className="mx-auto max-w-4xl px-5 py-8 md:px-10 md:py-12">
       <div className={POP_IN} style={{ animationDelay: "0ms" }}>
-        <p className="eyebrow">Account</p>
+        <p className="eyebrow text-[#8B5E3C]">Your corner</p>
         <h1 className="mt-2 text-3xl font-semibold text-foreground md:text-4xl">Your profile</h1>
+        <p className="mt-1.5 text-sm text-muted-foreground">
+          Keep your doorstep pickup details and cozy Eco-Badge just how you like them.
+        </p>
       </div>
 
       <div className="mt-6 space-y-6">
@@ -128,33 +131,33 @@ function ProfileStrengthBar({
   return (
     <section
       className={cn(
-        "rounded-3xl border border-border bg-paper p-5 shadow-soft md:px-7 md:py-5",
+        "rounded-3xl border border-[rgba(139,94,60,0.24)] border-l-4 border-l-[#8B5E3C] bg-[#F3ECE0]/65 p-5 shadow-soft md:px-7 md:py-5",
         POP_IN,
       )}
       style={{ animationDelay: `${delayMs}ms` }}
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
-          <span className="flex size-8 items-center justify-center rounded-xl bg-emerald/15 text-emerald">
+        <div className="flex items-center gap-2.5">
+          <span className="flex size-8 items-center justify-center rounded-xl bg-[#F3ECE0] border border-[#8B5E3C]/25 text-[#8B5E3C]">
             <Sparkles className="size-4" />
           </span>
           <div>
-            <h2 className="text-sm font-semibold text-foreground">Profile strength</h2>
-            <p className="text-xs text-muted-foreground">
+            <h2 className="text-sm font-semibold text-foreground">Pickup readiness</h2>
+            <p className="text-xs text-[#5C3B22]/85">
               {completed === checks.length
-                ? "All set — ready for fast pickups & rewards."
-                : `${checks.length - completed} more to unlock a complete pickup profile`}
+                ? "You're all set — couriers and local recyclers have everything they need."
+                : `Just ${checks.length - completed} more detail${checks.length - completed === 1 ? "" : "s"} so pickups run smoothly`}
             </p>
           </div>
         </div>
-        <span className="rounded-full bg-forest px-3 py-1 text-xs font-bold text-paper tabular-nums">
+        <span className="rounded-full bg-[#8B5E3C] px-3 py-1 text-xs font-bold text-[#FBF9F4] tabular-nums shadow-sm">
           {completed}/{checks.length} · {pct}%
         </span>
       </div>
 
-      <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-secondary">
+      <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-[#E6DDD0]">
         <div
-          className="h-full rounded-full bg-gradient-to-r from-forest to-emerald transition-all duration-500 ease-out"
+          className="h-full rounded-full bg-gradient-to-r from-[#8B5E3C] via-[#C86D51] to-[#D49A3A] transition-all duration-500 ease-out"
           style={{ width: `${pct}%` }}
         />
       </div>
@@ -166,11 +169,11 @@ function ProfileStrengthBar({
             className={cn(
               "inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-medium transition-all duration-200",
               item.done
-                ? "border-emerald/35 bg-emerald/10 text-forest"
-                : "border-border bg-secondary/50 text-muted-foreground",
+                ? "border-[#8B5E3C]/35 bg-[#F3ECE0] text-[#5C3B22]"
+                : "border-[rgba(139,94,60,0.2)] bg-[#FBF9F4] text-muted-foreground",
             )}
           >
-            <Check className={cn("size-3", item.done ? "text-emerald" : "opacity-35")} />
+            <Check className={cn("size-3", item.done ? "text-[#C86D51]" : "opacity-35")} />
             {item.label}
           </span>
         ))}
@@ -192,7 +195,7 @@ function Card({
 }) {
   return (
     <section
-      className={cn("rounded-3xl border border-border bg-paper p-6 shadow-soft md:p-8", POP_IN)}
+      className={cn("rounded-3xl border border-[rgba(139,94,60,0.22)] bg-paper p-6 shadow-soft md:p-8", POP_IN)}
       style={{ animationDelay: `${delayMs}ms` }}
     >
       <h2 className="text-xl font-semibold text-foreground">{title}</h2>
@@ -388,10 +391,10 @@ function DetailsCard({
   });
 
   return (
-    <Card title="Your details" delayMs={delayMs}>
-      <div className="mb-6 flex flex-wrap items-center gap-3 rounded-2xl bg-secondary/60 px-4 py-3 text-sm">
+    <Card title="Where we can reach you" description="Used only to match nearby partners and pre-fill pickup requests." delayMs={delayMs}>
+      <div className="mb-6 flex flex-wrap items-center gap-3 rounded-2xl border border-[rgba(139,94,60,0.2)] bg-[#F3ECE0]/85 px-4 py-3 text-sm">
         <span className="font-semibold text-foreground">{user.email}</span>
-        <span className="ml-auto rounded-full border border-border bg-paper px-2.5 py-0.5 text-xs font-semibold text-muted-foreground">
+        <span className="ml-auto rounded-full border border-[#C86D51]/30 bg-[#C86D51]/12 px-2.5 py-0.5 text-xs font-semibold text-[#8F3F26]">
           {ROLE_LABELS[user.role] ?? user.role}
         </span>
       </div>
