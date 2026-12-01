@@ -1,8 +1,6 @@
 # Resortify API
 
-Express + MongoDB (Mongoose) backend for the Resortify interface. It implements every Phase 1 endpoint in
-[`../docs/api-contract.md`](../docs/api-contract.md): sign-up, sign-in, profile, avatar upload and the contact
-form. There is no email sending: accounts are active as soon as they are created.
+Express + MongoDB (Mongoose) backend for Resortify. It implements every endpoint for Phases 1-7: sign-up and sign-in for all roles, profile, items, pickups, facilities, marketplace, donations, drives, rewards, community, assistant and analytics. The full contract is in [`../docs/api-contract.md`](../docs/api-contract.md). There is no email sending: accounts are active as soon as they are created.
 
 ## Run it
 
@@ -45,14 +43,14 @@ node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
 ADMIN_EMAIL=you@example.com ADMIN_PASSWORD='Str0ngPass1' npm run seed
 ```
 
-Creates or updates an admin. Admin screens arrive in a later phase.
+Creates or updates an admin and, if the rewards catalogue is empty, adds a few starter rewards. Admin screens are under Users, Facilities, Rewards and Moderation.
 
 ## What it does
 
 | Endpoint | Notes |
 |---|---|
 | `GET /api/health` | `{ ok, db }` |
-| `POST /api/auth/register` | citizen only, email stored lowercase, 409 `EMAIL_TAKEN`, account is active immediately |
+| `POST /api/auth/register` | any role except admin, email stored lowercase, 409 `EMAIL_TAKEN`, account is active immediately |
 | `POST /api/auth/login` | `{ token, user }`; 401 `INVALID_CREDENTIALS`, 403 `ACCOUNT_SUSPENDED` |
 | `GET /api/auth/me` | Bearer token |
 | `PATCH /api/users/me` | name, phone, address |
@@ -94,3 +92,9 @@ database named `resortify_test` on `mongodb://127.0.0.1:27017` (override with `T
 Because nothing is emailed, a forgotten password can't be reset by the user. Signed-in users can change it under
 Profile. To recover an admin account run `npm run seed` again with a new `ADMIN_PASSWORD`. For anyone else, you would
 set a new bcrypt hash in MongoDB by hand. Email addresses are also not checked, so anyone can sign up with any address.
+
+## Demo data
+
+`npm run seed:demo` fills a **development** database with demo accounts and activity for every role (items in every status, pickups, listings with offers, donations, drives, posts, reports, rewards). Every demo account uses the password `DemoPass1`; log in as `demo-admin@example.com`, `demo-citizen@example.com`, `demo-collector@example.com`, `demo-recycler@example.com`, `demo-dealer@example.com`, `demo-ngo@example.com` or `demo-org@example.com`. The demo accounts live in Gurugram by default; set `DEMO_CITY` (Gurugram, Delhi, Pune, Mumbai, Bengaluru, Hyderabad, Chennai, Kolkata or Jaipur) to move them, for example `DEMO_CITY=Pune npm run seed:demo` (PowerShell: `$env:DEMO_CITY="Pune"; npm run seed:demo`). Facilities are also created in the other cities so the map is never empty. Running it again removes the old demo data and recreates it. It refuses to run when `NODE_ENV=production` (unless `ALLOW_DEMO_DATA=true`), because the accounts have a known password.
+
+`npm run seed:demo` writes into the database named by `MONGODB_URI` in `backend/.env` (local MongoDB or Atlas), so check that line first. To take the demo data out again, run `npm run seed:demo:clean`: it removes only the `demo-*` accounts and everything they own, and leaves real accounts and their data alone. The rewards catalogue it added stays (edit it from the admin Rewards page).

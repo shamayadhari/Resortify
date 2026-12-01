@@ -30,6 +30,10 @@ const schema = z.object({
 
   // Rate limiting (per IP, per 15 minutes) on sign-up / sign-in / contact
   RATE_LIMIT_MAX: z.coerce.number().int().min(1).default(10),
+  // Requests per IP per minute across the whole API.
+  API_RATE_LIMIT: z.coerce.number().int().min(10).default(300),
+  // Log one line per request (turned off in tests).
+  REQUEST_LOG: z.enum(["true", "false"]).default("true"),
 
 });
 

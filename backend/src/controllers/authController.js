@@ -3,7 +3,7 @@ import bcrypt from "bcryptjs";
 import { env } from "../config/env.js";
 import { HttpError, parse } from "../middleware/errors.js";
 import { signToken } from "../middleware/auth.js";
-import { User } from "../models/User.js";
+import { SELF_SERVE_ROLES, User } from "../models/User.js";
 import { schemas } from "../utils/validation.js";
 
 // Compared against when the email isn't registered, so sign-in takes the same time either way.
@@ -15,8 +15,9 @@ const emailTaken = () =>
 
 export async function register(req, res) {
   const { name, email, password, role } = parse(schemas.register, req.body);
-  if (role !== undefined && role !== "citizen") {
-    throw new HttpError(400, "ROLE_NOT_ALLOWED", "Only citizen accounts can sign up right now.");
+  const chosen = role ?? "citizen";
+  if (!SELF_SERVE_ROLES.includes(chosen)) {
+    throw new HttpError(400, "ROLE_NOT_ALLOWED", "That account type can't be created from the sign-up form.");
   }
   if (await User.exists({ email })) throw emailTaken();
 
@@ -25,8 +26,10 @@ export async function register(req, res) {
       name,
       email,
       passwordHash: await bcrypt.hash(password, env.BCRYPT_COST),
-      role: "citizen",
+      role: chosen,
       status: "active",
+      // Partner accounts can sign in straight away but act only after an administrator verifies them.
+      partnerVerified: false,
     });
   } catch (err) {
     if (err?.code === 11000) throw emailTaken();

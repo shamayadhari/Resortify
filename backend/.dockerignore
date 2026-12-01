@@ -1,0 +1,8 @@
+node_modules
+uploads
+uploads-test
+tests
+.env
+.env.*
+!.env.example
+*.log

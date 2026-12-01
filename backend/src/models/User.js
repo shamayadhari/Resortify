@@ -1,6 +1,8 @@
 import mongoose from "mongoose";
 
 export const ROLES = ["citizen", "scrap_dealer", "recycler", "collection_partner", "ngo", "organization", "admin"];
+/** Everything except admin can be chosen at sign-up. Admins are created with `npm run seed`. */
+export const SELF_SERVE_ROLES = ROLES.filter((r) => r !== "admin");
 export const STATUSES = ["active", "suspended"];
 
 const schema = new mongoose.Schema(
@@ -19,6 +21,7 @@ const schema = new mongoose.Schema(
     avatarUrl: { type: String, default: "" },
     status: { type: String, enum: STATUSES, default: "active" },
     partnerVerified: { type: Boolean, default: false },
+    points: { type: Number, default: 0, min: 0 },
     passwordChangedAt: { type: Date },
   },
   {

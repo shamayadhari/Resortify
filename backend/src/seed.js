@@ -4,6 +4,7 @@ import bcrypt from "bcryptjs";
 
 import { connectDb, disconnectDb } from "./config/db.js";
 import { env } from "./config/env.js";
+import { Reward } from "./models/Reward.js";
 import { User } from "./models/User.js";
 import { emailSchema, passwordSchema } from "./utils/validation.js";
 
@@ -22,4 +23,14 @@ const admin = (await User.findOne({ email: email.data })) ?? new User({ email: e
 admin.set({ role: "admin", status: "active", passwordHash, passwordChangedAt: new Date() });
 await admin.save();
 console.log(`Admin ready: ${email.data}`);
+
+// A starter rewards catalogue, only when it is empty. Edit it later from the admin Rewards page.
+if ((await Reward.countDocuments()) === 0) {
+  await Reward.insertMany([
+    { title: "Plant a tree in your name", description: "We fund a sapling with a partner nursery.", cost: 150 },
+    { title: "Reusable cloth bag", description: "A cloth bag, collected at a partner drop point.", cost: 250, stock: 100 },
+    { title: "Repair-cafe voucher", description: "A discount at a partner repair shop.", cost: 400, stock: 50 },
+  ]);
+  console.log("Starter rewards added (edit them from the admin Rewards page).");
+}
 await disconnectDb();

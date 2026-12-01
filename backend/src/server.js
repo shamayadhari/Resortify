@@ -1,14 +1,14 @@
 import { createApp } from "./app.js";
 import { connectDb, disconnectDb } from "./config/db.js";
 import { env } from "./config/env.js";
-import { ContactMessage } from "./models/ContactMessage.js";
-import { User } from "./models/User.js";
+import mongoose from "mongoose";
 
 async function main() {
+  await import("./models/index.js");
   await connectDb();
 
   // Make sure the unique indexes exist before taking traffic.
-  await Promise.all([User.init(), ContactMessage.init()]).catch((err) =>
+  await Promise.all(Object.values(mongoose.models).map((m) => m.init())).catch((err) =>
     console.warn("[db] index sync warning:", err.message),
   );
 

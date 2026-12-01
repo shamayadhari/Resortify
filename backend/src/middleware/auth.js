@@ -48,3 +48,12 @@ export function requireRole(...roles) {
     next();
   };
 }
+
+/** Partner roles (dealer, recycler, collector, NGO) act only after an administrator verifies them. */
+export const PARTNER_ROLES = ["scrap_dealer", "recycler", "collection_partner", "ngo"];
+export function requireVerified(req, res, next) {
+  if (PARTNER_ROLES.includes(req.user?.role) && !req.user.partnerVerified) {
+    throw new HttpError(403, "PARTNER_NOT_VERIFIED", "Your account is waiting for verification by the Resortify team. You'll be able to do this once it's approved.");
+  }
+  next();
+}

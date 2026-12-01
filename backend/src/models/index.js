@@ -1,0 +1,19 @@
+// Importing this file registers every model, so `Model.init()` can build all indexes at start-up.
+import "./AuditLog.js";
+import "./Community.js";
+import "./ContactMessage.js";
+import "./Donation.js";
+import "./Drive.js";
+import "./Facility.js";
+import "./LifecycleEvent.js";
+import "./Listing.js";
+import "./NeedRequest.js";
+import "./Notification.js";
+import "./Offer.js";
+import "./Pickup.js";
+import "./Report.js";
+import "./PriceRate.js";
+import "./Reward.js";
+import "./Token.js";
+import "./User.js";
+import "./WasteItem.js";
