@@ -75,13 +75,21 @@ const ECO_TIPS = [
   "♻️ Tip of the day: Sorting e-waste by category helps verified recyclers recover up to ~3× more clean material.",
 ] as const;
 
+function timeOfDayGreeting() {
+  if (typeof window === "undefined") return "Welcome";
+  const hour = new Date().getHours();
+  if (hour < 12) return "Good morning";
+  if (hour < 17) return "Good afternoon";
+  return "Good evening";
+}
+
 function DailyEcoSpark() {
   const [tipIdx, setTipIdx] = useState(0);
   const tip = ECO_TIPS[tipIdx] ?? ECO_TIPS[0];
 
   return (
     <div
-      className={`mt-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-emerald/30 bg-[#E7EFE9]/75 px-4 py-3 text-sm text-forest shadow-soft ${DASH_POP} [animation-delay:50ms]`}
+      className={`mt-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[rgba(139,94,60,0.24)] border-l-4 border-l-[#8B5E3C] bg-[#F3ECE0] px-4 py-3 text-sm text-[#4E321E] shadow-soft ${DASH_POP} [animation-delay:50ms]`}
     >
       <p
         key={tipIdx}
@@ -92,9 +100,9 @@ function DailyEcoSpark() {
       <button
         type="button"
         onClick={() => setTipIdx((i) => (i + 1) % ECO_TIPS.length)}
-        className="shrink-0 cursor-pointer rounded-full border border-emerald/35 bg-paper px-3 py-1 text-xs font-semibold text-forest transition-all duration-200 hover:scale-[1.03] hover:bg-secondary active:scale-[0.96]"
+        className="shrink-0 cursor-pointer rounded-full border border-[#C86D51]/35 bg-[#FBF9F4] px-3 py-1 text-xs font-semibold text-[#8B5E3C] transition-all duration-200 hover:scale-[1.03] hover:bg-[#C86D51]/12 hover:text-[#6F472B] active:scale-[0.96]"
       >
-        Next tip ✨
+        Another note ✨
       </button>
     </div>
   );
@@ -110,15 +118,20 @@ function Dashboard() {
   if (!user) return null;
   const firstName = user.name.split(" ")[0];
   const role = user.role as Role;
+  const greeting = timeOfDayGreeting();
 
   return (
     <Page>
       <div className={DASH_POP}>
         <PageHeader
-          eyebrow={`${ROLE_LABELS[role]} dashboard`}
-          title={role === "admin" ? "Platform overview" : `Hello, ${firstName}.`}
+          eyebrow={`${greeting} · ${ROLE_LABELS[role]}`}
+          title={role === "admin" ? "Platform overview" : `Welcome back, ${firstName}.`}
           subtitle={
-            role === "citizen" ? "Here's where your items will start their next lives." : undefined
+            role === "citizen"
+              ? "Let's give something a second life today — report an item, book a doorstep pickup, or swap locally."
+              : role === "organization"
+                ? "Your community drives, items, and pickups gathered in one warm workspace."
+                : undefined
           }
         />
       </div>
@@ -287,9 +300,10 @@ function CitizenBody({ s, user, org }: { s: Summary; user: User; org: boolean })
       <Stats>
         <div className={`${DASH_POP} [animation-delay:100ms]`}>
           <Stat
-            label="Items reported"
+            label="Items shared"
             value={sum(s.items)}
             icon={<PackageCheck className="size-4" />}
+            className="border-l-4 border-l-forest"
             badgeClassName="bg-emerald/15 text-forest"
           />
         </div>
@@ -298,7 +312,8 @@ function CitizenBody({ s, user, org }: { s: Summary; user: User; org: boolean })
             label="Active pickups"
             value={activePickupsCount}
             icon={<Truck className="size-4" />}
-            badgeClassName="bg-sky-500/12 text-sky-900"
+            className="border-l-4 border-l-[#8B5E3C]"
+            badgeClassName="bg-[#F3ECE0] text-[#8B5E3C]"
           />
         </div>
         <div className={`${DASH_POP} [animation-delay:200ms]`}>
@@ -306,23 +321,26 @@ function CitizenBody({ s, user, org }: { s: Summary; user: User; org: boolean })
             label="Active listings"
             value={num(s.activeListings)}
             icon={<Tag className="size-4" />}
-            badgeClassName="bg-amber-500/12 text-amber-900"
+            className="border-l-4 border-l-[#C86D51]"
+            badgeClassName="bg-[#C86D51]/15 text-[#9C442B]"
           />
         </div>
         <div className={`${DASH_POP} [animation-delay:250ms]`}>
           {org ? (
             <Stat
-              label="Drives"
+              label="Community drives"
               value={sum(s.drives)}
               icon={<Sparkles className="size-4" />}
-              badgeClassName="bg-moss/20 text-forest"
+              className="border-l-4 border-l-[#D49A3A]"
+              badgeClassName="bg-[#D49A3A]/18 text-[#8A5B14]"
             />
           ) : (
             <Stat
-              label="Reward points"
+              label="Green points"
               value={num(s.points)}
               icon={<Sparkles className="size-4" />}
-              badgeClassName="bg-moss/20 text-forest"
+              className="border-l-4 border-l-[#D49A3A]"
+              badgeClassName="bg-[#D49A3A]/18 text-[#8A5B14]"
             />
           )}
         </div>
@@ -330,20 +348,21 @@ function CitizenBody({ s, user, org }: { s: Summary; user: User; org: boolean })
 
       <div className={`flex flex-wrap gap-3 ${DASH_POP} [animation-delay:300ms]`}>
         <Action to="/items/new" variant="hero">
-          Scan or report an item <ArrowRight />
+          Scan or share an item <ArrowRight />
         </Action>
-        <Action to="/pickups">Request a pickup</Action>
-        <Action to="/map">Find a recycler</Action>
-        {org && <Action to="/drives">Plan a drive</Action>}
+        <Action to="/pickups">Book a pickup</Action>
+        <Action to="/map">Browse local recyclers</Action>
+        {org && <Action to="/drives">Organize a drive</Action>}
       </div>
 
       <div className="grid gap-6 lg:grid-cols-[1.1fr_1fr]">
         <div className={`${DASH_POP} [animation-delay:350ms]`}>
           <Panel
             title="Recent items"
+            description="Things you've reported or listed lately"
             actions={
-              <Link to="/items" className="text-sm font-semibold text-primary hover:underline">
-                View all
+              <Link to="/items" className="text-sm font-semibold text-[#8B5E3C] hover:underline">
+                See all
               </Link>
             }
           >
@@ -352,25 +371,25 @@ function CitizenBody({ s, user, org }: { s: Summary; user: User; org: boolean })
               empty={(d) =>
                 d.items.length === 0 ? (
                   <EmptyState
-                    title="No items yet"
+                    title="Your shelf is open"
                     icon={
-                      <div className="grid size-12 place-items-center rounded-2xl border border-emerald/30 bg-[#E7EFE9] text-forest shadow-soft animate-[dash-float_4.5s_ease-in-out_infinite]">
-                        <PackageCheck className="size-6 text-emerald" />
+                      <div className="grid size-12 place-items-center rounded-2xl border border-[#8B5E3C]/30 bg-[#F3ECE0] text-[#8B5E3C] shadow-soft animate-[dash-float_4.5s_ease-in-out_infinite]">
+                        <PackageCheck className="size-6 text-[#8B5E3C]" />
                       </div>
                     }
                     action={
                       <Action to="/items/new" variant="hero">
-                        Report your first item
+                        Share your first item
                       </Action>
                     }
                   >
-                    Report an item to see its best next life.
+                    Snap a quick photo or jot down one household item — we'll help match it with repairers, NGOs, or recyclers.
                   </EmptyState>
                 ) : null
               }
             >
               {(d) => (
-                <ul className="divide-y divide-border">
+                <ul className="divide-y divide-[rgba(139,94,60,0.16)]">
                   {d.items.map((i) => (
                     <li key={i._id}>
                       <Link
@@ -401,12 +420,14 @@ function CitizenBody({ s, user, org }: { s: Summary; user: User; org: boolean })
 
         <div className="space-y-6">
           <div className={`${DASH_POP} [animation-delay:400ms]`}>
-            <Panel title="Pickups in progress">
+            <Panel title="Pickups on the calendar" description="Upcoming doorstep handovers">
               <QueryView
                 query={pickups}
                 empty={() =>
                   active.length === 0 ? (
-                    <p className="text-sm text-muted-foreground">No pickups in progress.</p>
+                    <p className="rounded-2xl border border-dashed border-[rgba(139,94,60,0.28)] bg-[#F3ECE0]/50 px-4 py-5 text-sm text-[#5C3B22]">
+                      No pickups booked right now — schedule one whenever your box is ready.
+                    </p>
                   ) : null
                 }
               >
@@ -417,7 +438,7 @@ function CitizenBody({ s, user, org }: { s: Summary; user: User; org: boolean })
                         <Link
                           to="/pickups/$pickupId"
                           params={{ pickupId: p._id }}
-                          className="flex items-center justify-between gap-3 rounded-xl border border-border px-4 py-3 hover:bg-secondary/50"
+                          className="flex items-center justify-between gap-3 rounded-xl border border-[rgba(139,94,60,0.22)] px-4 py-3 transition-colors hover:bg-[#F3ECE0]/60"
                         >
                           <span className="text-sm font-medium">
                             {dateLabel(p.preferredDate)} · {p.items.length || "Recurring"}{" "}
@@ -438,25 +459,27 @@ function CitizenBody({ s, user, org }: { s: Summary; user: User; org: boolean })
           {done < checklist.length && (
             <div className={`${DASH_POP} [animation-delay:450ms]`}>
               <Panel
-                title="Complete your profile"
+                title="A quick finishing touch"
+                description="Helps couriers & neighbours find you"
+                className="border-l-4 border-l-[#C86D51]"
                 actions={
-                  <span className="text-sm font-semibold text-muted-foreground">
+                  <span className="rounded-full bg-[#F3ECE0] px-2.5 py-0.5 text-xs font-bold text-[#8B5E3C] tabular-nums">
                     {done}/{checklist.length}
                   </span>
                 }
               >
-                <Progress value={(done / checklist.length) * 100} className="h-2 bg-secondary" />
+                <Progress value={(done / checklist.length) * 100} className="h-2 bg-[#F3ECE0]" />
                 <ul className="mt-4 space-y-1">
                   {checklist.map((i) => (
                     <li key={i.label}>
                       <Link
                         to="/profile"
-                        className="group -mx-2.5 flex items-center gap-3 rounded-xl px-2.5 py-1.5 text-sm transition-all duration-200 hover:translate-x-1 hover:bg-[#E7EFE9]/75"
+                        className="group -mx-2.5 flex items-center gap-3 rounded-xl px-2.5 py-1.5 text-sm transition-all duration-200 hover:translate-x-1 hover:bg-[#F3ECE0]/80"
                       >
                         {i.done ? (
-                          <CheckCircle2 className="size-5 shrink-0 text-success" />
+                          <CheckCircle2 className="size-5 shrink-0 text-[#C86D51]" />
                         ) : (
-                          <Circle className="size-5 shrink-0 text-muted-foreground/50 transition-colors group-hover:text-emerald" />
+                          <Circle className="size-5 shrink-0 text-[#8B5E3C]/45 transition-colors group-hover:text-[#C86D51]" />
                         )}
                         <span
                           className={i.done ? "text-muted-foreground line-through" : "text-foreground"}
@@ -468,8 +491,7 @@ function CitizenBody({ s, user, org }: { s: Summary; user: User; org: boolean })
                   ))}
                 </ul>
                 <p className="mt-4 text-xs text-muted-foreground">
-                  Your city and PIN code let us match you with collectors, dealers and NGOs in your
-                  area, and fill in pickup forms for you.
+                  Adding your city and PIN code helps us pair you with nearby collectors, dealers, and NGOs without extra typing later.
                 </p>
                 <Button
                   asChild
@@ -477,7 +499,7 @@ function CitizenBody({ s, user, org }: { s: Summary; user: User; org: boolean })
                   className="mt-4 transition-all duration-200 hover:scale-[1.02] active:scale-[0.97]"
                 >
                   <Link to="/profile">
-                    Edit profile <ArrowRight />
+                    Update profile <ArrowRight />
                   </Link>
                 </Button>
               </Panel>

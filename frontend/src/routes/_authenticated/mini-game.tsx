@@ -2,8 +2,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Award, Check, Gamepad2, Lock, Trophy } from "lucide-react";
 import { useEffect, useState } from "react";
 
-import { BinDropGame } from "@/components/app/BinDropGame";
 import { EcoRunnerGame, getEcoRunnerStats, type EcoRunnerStats } from "@/components/app/EcoRunnerGame";
+import { SproutGardenGame } from "@/components/app/SproutGardenGame";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/mini-game")({
@@ -73,7 +73,7 @@ function MiniGamePage() {
         </div>
 
         <div className={POP_IN} style={{ animationDelay: "120ms" }}>
-          <BinDropGame />
+          <SproutGardenGame />
         </div>
 
         <section

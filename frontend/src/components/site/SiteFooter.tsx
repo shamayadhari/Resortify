@@ -1,10 +1,12 @@
 import { Link } from "@tanstack/react-router";
 
+import { FooterCritters } from "./FooterCritters";
 import { Logo } from "./Logo";
 
-export function SiteFooter() {
+export function SiteFooter({ showCritters = false }: { showCritters?: boolean | undefined }) {
   return (
-    <footer className="bg-forest-gradient text-forest-foreground">
+    <footer className="relative bg-forest-gradient text-forest-foreground">
+      {showCritters && <FooterCritters />}
       <div className="container-page grid gap-10 py-14 md:grid-cols-[1.4fr_1fr_1fr]">
         <div className="max-w-sm space-y-4">
           <Logo tone="light" />

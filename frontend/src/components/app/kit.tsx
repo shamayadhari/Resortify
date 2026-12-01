@@ -57,7 +57,10 @@ export function Panel({
 }) {
   return (
     <section
-      className={cn("rounded-3xl border border-border bg-paper p-5 shadow-soft md:p-7", className)}
+      className={cn(
+        "rounded-3xl border border-[rgba(139,94,60,0.22)] bg-paper p-5 shadow-soft md:p-7",
+        className,
+      )}
     >
       {(title || actions) && (
         <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
@@ -138,7 +141,7 @@ export function Stat({
   return (
     <div
       className={cn(
-        "rounded-2xl border border-border bg-paper p-4 shadow-soft transition-all duration-200 hover:-translate-y-1 hover:scale-[1.02] hover:border-emerald/45 hover:shadow-md",
+        "rounded-2xl border border-[rgba(139,94,60,0.22)] bg-paper p-4 shadow-soft transition-all duration-200 hover:-translate-y-1 hover:scale-[1.02] hover:border-[#8B5E3C]/45 hover:shadow-md",
         className,
       )}
     >
@@ -176,7 +179,7 @@ export function EmptyState({
   icon?: ReactNode;
 }) {
   return (
-    <div className="rounded-2xl border border-dashed border-border bg-background/60 px-6 py-10 text-center">
+    <div className="rounded-2xl border border-dashed border-[rgba(139,94,60,0.3)] bg-[#F3ECE0]/45 px-6 py-10 text-center">
       {icon && <div className="mb-3 flex justify-center">{icon}</div>}
       <p className="font-semibold text-foreground">{title}</p>
       {children && (

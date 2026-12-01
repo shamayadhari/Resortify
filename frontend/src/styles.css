@@ -105,6 +105,10 @@
   --emerald: oklch(0.64 0.14 160);
   --emerald-foreground: oklch(0.2 0.04 160);
   --moss: oklch(0.72 0.07 135);
+  --sand: #F3ECE0;
+  --walnut: #8B5E3C;
+  --terracotta: #C86D51;
+  --marigold: #D49A3A;
   --success: oklch(0.55 0.13 155);
   --success-foreground: oklch(0.98 0.01 95);
   --warning: oklch(0.8 0.13 80);
@@ -130,10 +134,11 @@
       transparent 60%),
     linear-gradient(180deg, var(--background), var(--paper));
   --gradient-forest: linear-gradient(140deg, var(--forest), oklch(0.32 0.065 165));
-  --shadow-soft: 0 1px 2px color-mix(in oklab, var(--forest) 6%, transparent),
-    0 12px 32px -12px color-mix(in oklab, var(--forest) 18%, transparent);
-  --shadow-lift: 0 2px 4px color-mix(in oklab, var(--forest) 8%, transparent),
-    0 24px 48px -18px color-mix(in oklab, var(--forest) 28%, transparent);
+  --shadow-soft: 0 1px 2px rgba(139, 94, 60, 0.08),
+    0 12px 30px -12px rgba(17, 60, 43, 0.12),
+    0 4px 12px -4px rgba(139, 94, 60, 0.08);
+  --shadow-lift: 0 2px 4px rgba(139, 94, 60, 0.1),
+    0 24px 48px -18px rgba(17, 60, 43, 0.22);
 }
 
 @layer base {
@@ -216,6 +221,17 @@
   box-shadow: var(--shadow-lift);
 }
 
+@utility surface-linen {
+  background-color: #F3ECE0;
+  border-color: rgba(139, 94, 60, 0.22);
+}
+
+@utility surface-editorial {
+  background-color: var(--paper);
+  border-color: rgba(139, 94, 60, 0.22);
+  box-shadow: var(--shadow-soft);
+}
+
 @utility eyebrow {
   font-family: var(--font-sans);
   font-size: 0.75rem;
@@ -263,6 +279,7 @@
     opacity: 0;
     transform: scale(0.95) translateY(6px);
   }
+
   to {
     opacity: 1;
     transform: scale(1) translateY(0);
@@ -270,29 +287,36 @@
 }
 
 @keyframes dash-float {
+
   0%,
   100% {
     transform: translateY(0px);
   }
+
   50% {
     transform: translateY(-5px);
   }
 }
 
 @keyframes eco-shake {
+
   0%,
   100% {
     transform: translateX(0);
   }
+
   20% {
     transform: translateX(-6px);
   }
+
   40% {
     transform: translateX(6px);
   }
+
   60% {
     transform: translateX(-4px);
   }
+
   80% {
     transform: translateX(4px);
   }
@@ -303,6 +327,7 @@
     opacity: 0;
     transform: translateX(-48px);
   }
+
   to {
     opacity: 1;
     transform: translateX(0);
@@ -314,6 +339,7 @@
     opacity: 0;
     transform: scaleX(0);
   }
+
   to {
     opacity: 1;
     transform: scaleX(1);
@@ -385,6 +411,132 @@
   100% {
     opacity: 0;
     transform: translate3d(var(--bx, 0px), var(--by, -70px), 0) scale(0.7) rotate(var(--br, 18deg));
+  }
+}
+
+@keyframes eco-click-burst {
+  0% {
+    opacity: 0;
+    transform: translate3d(-50%, -50%, 0) scale(0.35) rotate(0deg);
+  }
+
+  20% {
+    opacity: 1;
+    transform: translate3d(calc(-50% + var(--cx, 0px) * 0.45), calc(-50% + var(--cy, -18px) * 0.45), 0) scale(1.08) rotate(calc(var(--cr, 20deg) * 0.45));
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate3d(calc(-50% + var(--cx, 0px)), calc(-50% + var(--cy, -26px)), 0) scale(0.6) rotate(var(--cr, 20deg));
+  }
+}
+
+@keyframes critter-patrol-a {
+  0% {
+    left: 10%;
+    transform: scaleX(1);
+  }
+
+  49% {
+    left: 46%;
+    transform: scaleX(1);
+  }
+
+  50% {
+    left: 46%;
+    transform: scaleX(-1);
+  }
+
+  99% {
+    left: 10%;
+    transform: scaleX(-1);
+  }
+
+  100% {
+    left: 10%;
+    transform: scaleX(1);
+  }
+}
+
+@keyframes critter-patrol-b {
+  0% {
+    left: 84%;
+    transform: scaleX(-1);
+  }
+
+  49% {
+    left: 52%;
+    transform: scaleX(-1);
+  }
+
+  50% {
+    left: 52%;
+    transform: scaleX(1);
+  }
+
+  99% {
+    left: 84%;
+    transform: scaleX(1);
+  }
+
+  100% {
+    left: 84%;
+    transform: scaleX(-1);
+  }
+}
+
+@keyframes critter-patrol-c {
+  0% {
+    left: 26%;
+    transform: scaleX(1);
+  }
+
+  49% {
+    left: 72%;
+    transform: scaleX(1);
+  }
+
+  50% {
+    left: 72%;
+    transform: scaleX(-1);
+  }
+
+  99% {
+    left: 26%;
+    transform: scaleX(-1);
+  }
+
+  100% {
+    left: 26%;
+    transform: scaleX(1);
+  }
+}
+
+@keyframes critter-wiggle {
+
+  0%,
+  100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+
+  25% {
+    transform: translateY(-0.8px) rotate(-3deg);
+  }
+
+  75% {
+    transform: translateY(-0.8px) rotate(3deg);
+  }
+}
+
+@keyframes meadow-breeze-sway {
+
+  0%,
+  100% {
+    transform: rotate(-4deg);
+  }
+
+  50% {
+    transform: rotate(4deg);
   }
 }
 
