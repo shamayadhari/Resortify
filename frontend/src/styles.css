@@ -125,11 +125,9 @@
   --sidebar-border: oklch(0.36 0.05 160);
   --sidebar-ring: oklch(0.64 0.14 160);
 
-  --gradient-hero: radial-gradient(
-      120% 80% at 10% 0%,
+  --gradient-hero: radial-gradient(120% 80% at 10% 0%,
       color-mix(in oklab, var(--emerald) 22%, transparent) 0%,
-      transparent 60%
-    ),
+      transparent 60%),
     linear-gradient(180deg, var(--background), var(--paper));
   --gradient-forest: linear-gradient(140deg, var(--forest), oklch(0.32 0.065 165));
   --shadow-soft: 0 1px 2px color-mix(in oklab, var(--forest) 6%, transparent),
@@ -198,7 +196,8 @@
   max-width: 76rem;
   margin-inline: auto;
   padding-inline: 1.25rem;
-  @media (width >= 48rem) {
+
+  @media (width >=48rem) {
     padding-inline: 2rem;
   }
 }
@@ -208,6 +207,7 @@
     opacity: 0;
     transform: translateY(14px);
   }
+
   to {
     opacity: 1;
     transform: translateY(0);
@@ -218,12 +218,199 @@
   from {
     opacity: 0;
   }
+
   to {
     opacity: 1;
   }
 }
 
+@keyframes hero-slide-left {
+  from {
+    opacity: 0;
+    transform: translateX(-48px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes hero-pill-expand {
+  from {
+    opacity: 0;
+    transform: scaleX(0);
+  }
+  to {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+}
+
+@keyframes auth-field-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes auth-hero-zoom {
+  from {
+    transform: scale(1.05);
+  }
+
+  to {
+    transform: scale(1);
+  }
+}
+
+@keyframes logo-spin-settle {
+  0% {
+    opacity: 0;
+    transform: rotate(-160deg) scale(0.84);
+  }
+
+  70% {
+    opacity: 1;
+    transform: rotate(10deg) scale(1.03);
+  }
+
+  100% {
+    opacity: 1;
+    transform: rotate(0deg) scale(1);
+  }
+}
+
+@keyframes auth-pop-in {
+  0% {
+    opacity: 0;
+    transform: scale(0);
+  }
+
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes leaf-burst {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0) scale(0.45) rotate(0deg);
+  }
+
+  22% {
+    opacity: 1;
+    transform: translate3d(calc(var(--bx, 0px) * 0.4), -16px, 0) scale(1.12) rotate(calc(var(--br, 18deg) * 0.4));
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--bx, 0px), var(--by, -70px), 0) scale(0.7) rotate(var(--br, 18deg));
+  }
+}
+
+@keyframes float-drift-1 {
+
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+
+  50% {
+    transform: translate3d(2px, -8px, 0);
+  }
+}
+
+@keyframes float-drift-2 {
+
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+
+  50% {
+    transform: translate3d(-3px, 9px, 0);
+  }
+}
+
+@keyframes float-drift-3 {
+
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+
+  45% {
+    transform: translate3d(-3px, -6px, 0);
+  }
+
+  75% {
+    transform: translate3d(2px, 4px, 0);
+  }
+}
+
+@keyframes float-drift-4 {
+
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+
+  50% {
+    transform: translate3d(3px, 7px, 0);
+  }
+}
+
+@media (width >=64rem) {
+  .hero-float-1 {
+    animation: float-drift-1 5.2s ease-in-out -0.5s infinite;
+  }
+
+  .hero-float-2 {
+    animation: float-drift-2 6.8s ease-in-out -2.3s infinite;
+  }
+
+  .hero-float-3 {
+    animation: float-drift-3 5.9s ease-in-out -3.7s infinite;
+  }
+
+  .hero-float-4 {
+    animation: float-drift-4 7.4s ease-in-out -1.4s infinite;
+  }
+
+  .hero-float:hover {
+    animation-play-state: paused;
+  }
+
+  .hero-parallax {
+    transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: transform;
+  }
+
+  .hero-parallax-1 {
+    transform: translate3d(calc(var(--mx, 0) * 10px), calc(var(--my, 0) * 8px), 0);
+  }
+
+  .hero-parallax-2 {
+    transform: translate3d(calc(var(--mx, 0) * -14px), calc(var(--my, 0) * 10px), 0);
+  }
+
+  .hero-parallax-3 {
+    transform: translate3d(calc(var(--mx, 0) * 12px), calc(var(--my, 0) * -9px), 0);
+  }
+
+  .hero-parallax-4 {
+    transform: translate3d(calc(var(--mx, 0) * -9px), calc(var(--my, 0) * -12px), 0);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+
   *,
   *::before,
   *::after {

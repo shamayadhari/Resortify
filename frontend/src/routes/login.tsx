@@ -31,6 +31,8 @@ export const Route = createFileRoute("/login")({
   component: Login,
 });
 
+const FIELD_ANIM = "animate-[auth-field-in_420ms_cubic-bezier(0.22,1,0.36,1)_both]";
+
 function Login() {
   const { status, login } = useAuth();
   const { redirect } = Route.useSearch();
@@ -56,6 +58,7 @@ function Login() {
 
   return (
     <AuthShell
+      compact
       title="Welcome back"
       subtitle="Sign in to continue giving things a second life."
       footer={
@@ -67,19 +70,43 @@ function Login() {
         </>
       }
     >
-      <form className="space-y-5" noValidate onSubmit={form.handleSubmit((v) => mutation.mutate(v))}>
-        {mutation.isError && (
-          <FormAlert>{mutation.error.message}</FormAlert>
-        )}
-        <FormField id="email" label="Email" error={errors.email?.message}>
-          <Input id="email" type="email" autoComplete="email" aria-invalid={!!errors.email} {...form.register("email")} />
-        </FormField>
-        <FormField id="password" label="Password" error={errors.password?.message}>
-          <Input id="password" type="password" autoComplete="current-password" aria-invalid={!!errors.password} {...form.register("password")} />
-        </FormField>
-        <Button type="submit" variant="hero" size="xl" className="w-full" disabled={mutation.isPending}>
-          {mutation.isPending && <Loader2 className="animate-spin" />} Sign in
-        </Button>
+      <form className="space-y-2.5" noValidate onSubmit={form.handleSubmit((v) => mutation.mutate(v))}>
+        {mutation.isError && <FormAlert compact>{mutation.error.message}</FormAlert>}
+        <div className={`${FIELD_ANIM} [animation-delay:80ms]`}>
+          <FormField compact id="email" label="Email" error={errors.email?.message}>
+            <Input
+              id="email"
+              type="email"
+              autoComplete="email"
+              className="h-9 transition-transform duration-150 focus:scale-[1.01]"
+              aria-invalid={!!errors.email}
+              {...form.register("email")}
+            />
+          </FormField>
+        </div>
+        <div className={`${FIELD_ANIM} [animation-delay:120ms]`}>
+          <FormField compact id="password" label="Password" error={errors.password?.message}>
+            <Input
+              id="password"
+              type="password"
+              autoComplete="current-password"
+              className="h-9 transition-transform duration-150 focus:scale-[1.01]"
+              aria-invalid={!!errors.password}
+              {...form.register("password")}
+            />
+          </FormField>
+        </div>
+        <div className={`${FIELD_ANIM} [animation-delay:160ms]`}>
+          <Button
+            type="submit"
+            variant="hero"
+            size="xl"
+            className="h-10 w-full transition-all duration-200 hover:-translate-y-0.5 hover:scale-[1.01] active:scale-[0.97]"
+            disabled={mutation.isPending}
+          >
+            {mutation.isPending && <Loader2 className="animate-spin" />} Sign in
+          </Button>
+        </div>
       </form>
     </AuthShell>
   );
