@@ -168,7 +168,6 @@ Object.assign(schemas, {
   redeem: z.object({ rewardId: z.string().regex(/^[a-f0-9]{24}$/i) }),
   post: z.object({ kind: z.enum(["tip", "question", "event"]).optional().default("tip"), title: text(3, 120, "a title"), body: text(3, 2000, "some text") }),
   comment: z.object({ body: text(1, 800, "a comment") }),
-  ask: z.object({ message: text(2, 400, "a question") }),
   adminUser: z.object({ status: z.enum(["active", "suspended"]).optional(), partnerVerified: z.boolean().optional() }),
 });
 

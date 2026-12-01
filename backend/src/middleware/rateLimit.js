@@ -27,5 +27,3 @@ export const writeLimiter = rateLimit({
   keyGenerator: (req) => (req.headers.authorization ? `u:${req.headers.authorization.slice(-24)}` : req.ip),
   validate: { keyGeneratorIpFallback: false },
 });
-/** The assistant is cheap but still shouldn't be hammered. */
-export const assistantLimiter = rateLimit({ windowMs: 60 * 1000, limit: 12, standardHeaders: "draft-7", legacyHeaders: false, skip: skipInTest, handler: json429 });

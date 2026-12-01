@@ -1,6 +1,6 @@
 # Resortify API
 
-Express + MongoDB (Mongoose) backend for Resortify. It implements every endpoint for Phases 1-7: sign-up and sign-in for all roles, profile, items, pickups, facilities, marketplace, donations, drives, rewards, community, assistant and analytics. The full contract is in [`../docs/api-contract.md`](../docs/api-contract.md). There is no email sending: accounts are active as soon as they are created.
+Express + MongoDB (Mongoose) backend for Resortify. It implements every endpoint for Phases 1-7: sign-up and sign-in for all roles, profile, items, pickups, facilities, marketplace, donations, drives, rewards, community and analytics. The full contract is in [`../docs/api-contract.md`](../docs/api-contract.md). There is no email sending: accounts are active as soon as they are created.
 
 ## Run it
 

@@ -3,7 +3,7 @@ import { after, before, describe, it } from "node:test";
 
 import { errCode, makeAdmin, makeUser, newItem, startApi } from "./util.mjs";
 
-describe("Phase 6: rewards, community, assistant, analytics, admin", () => {
+describe("Phase 6: rewards, community, analytics, admin", () => {
   let api, citizen, other, admin;
   before(async () => {
     api = await startApi();
@@ -75,16 +75,6 @@ describe("Phase 6: rewards, community, assistant, analytics, admin", () => {
     const u = await makeUser(api);
     for (let i = 0; i < 5; i++) await api.call("POST", "/api/community/posts", { token: u.token, body: { title: `Post number ${i}`, body: "Some useful text" } });
     assert.equal((await api.call("GET", "/api/rewards/me", { token: u.token })).json.points, 6);
-  });
-
-  it("assistant answers from the built-in guide and admits when it doesn't know", async () => {
-    const a = await api.call("POST", "/api/assistant/ask", { token: citizen.token, body: { message: "My power bank is swollen, what do I do?" } });
-    assert.equal(a.json.found, true);
-    assert.equal(a.json.sources[0].id, "batteries");
-    assert.match(a.json.answer, /certified recycler/);
-    const none = await api.call("POST", "/api/assistant/ask", { token: citizen.token, body: { message: "Who won the cricket match yesterday?" } });
-    assert.equal(none.json.found, false);
-    assert.equal((await api.call("POST", "/api/assistant/ask", { token: citizen.token, body: { message: "" } })).status, 400);
   });
 
   it("impact analytics for a person, platform analytics for admins only", async () => {

@@ -3,7 +3,6 @@ import { Router } from "express";
 import { dbState } from "../config/db.js";
 import * as admin from "../controllers/adminController.js";
 import * as analytics from "../controllers/analyticsController.js";
-import * as assistant from "../controllers/assistantController.js";
 import * as auth from "../controllers/authController.js";
 import { sendContact } from "../controllers/contactController.js";
 import * as community from "../controllers/communityController.js";
@@ -22,7 +21,7 @@ import * as reports from "../controllers/reportController.js";
 import { publicTrack } from "../controllers/trackController.js";
 import * as users from "../controllers/userController.js";
 import { requireAuth, requireRole, requireVerified } from "../middleware/auth.js";
-import { assistantLimiter, sensitiveLimiter, writeLimiter } from "../middleware/rateLimit.js";
+import { sensitiveLimiter, writeLimiter } from "../middleware/rateLimit.js";
 import { avatarUpload } from "../middleware/upload.js";
 import { itemImagesUpload } from "../middleware/uploadImages.js";
 
@@ -118,7 +117,7 @@ router.post("/drives/:id/complete", A, only("collection_partner", "recycler"), r
 router.post("/drives/:id/cancel", A, only("organization"), drives.cancelDrive);
 router.get("/drives/:id/report", A, drives.driveReport);
 
-// ---- Phase 6: rewards, community, assistant, analytics ----
+// ---- Phase 6: rewards, community, analytics ----
 router.get("/rewards/me", A, rewards.myRewards);
 router.get("/rewards/catalog", A, rewards.catalogList);
 router.get("/rewards/leaderboard", A, rewards.leaderboard);
@@ -135,8 +134,6 @@ router.get("/community/posts/:id/comments", A, community.listComments);
 router.post("/community/posts/:id/comments", A, writeLimiter, community.addComment);
 router.delete("/community/comments/:id", A, community.deleteComment);
 
-router.get("/assistant/topics", A, assistant.topics);
-router.post("/assistant/ask", A, assistantLimiter, assistant.ask);
 
 router.get("/analytics/me", A, analytics.myImpact);
 router.get("/analytics/platform", A, only("admin"), analytics.platformAnalytics);
