@@ -3,6 +3,7 @@ import {
   BarChart3,
   Building2,
   Camera,
+  Gamepad2,
   Gift,
   HandHeart,
   LayoutDashboard,
@@ -24,7 +25,7 @@ import {
 } from "lucide-react";
 import { useState, type ReactNode } from "react";
 
-import { Logo } from "@/components/site/Logo";
+import { Logo, LogoMark } from "@/components/site/Logo";
 import { useAuth } from "@/hooks/useAuth";
 import type { Role } from "@/lib/roles";
 import { cn } from "@/lib/utils";
@@ -43,6 +44,7 @@ const market = N("/marketplace", "Marketplace", Store);
 const prices = N("/prices", "Fair price", Scale);
 const community = N("/community", "Community", MessagesSquare);
 const assistant = N("/assistant", "Assistant", Sparkles);
+const miniGame = N("/mini-game", "Mini Game", Gamepad2);
 
 /** What each account type sees. Everything listed here is a working page. */
 export const NAV: Record<Role, NavItem[]> = {
@@ -59,6 +61,7 @@ export const NAV: Record<Role, NavItem[]> = {
     N("/impact", "My impact", BarChart3),
     community,
     assistant,
+    miniGame,
     profile,
   ],
   organization: [
@@ -73,6 +76,7 @@ export const NAV: Record<Role, NavItem[]> = {
     N("/impact", "My impact", BarChart3),
     community,
     assistant,
+    miniGame,
     profile,
   ],
   scrap_dealer: [
@@ -83,6 +87,7 @@ export const NAV: Record<Role, NavItem[]> = {
     map,
     community,
     assistant,
+    miniGame,
     profile,
   ],
   recycler: [
@@ -94,6 +99,7 @@ export const NAV: Record<Role, NavItem[]> = {
     N("/prices", "My rates", Scale),
     map,
     community,
+    miniGame,
     profile,
   ],
   collection_partner: [
@@ -103,6 +109,7 @@ export const NAV: Record<Role, NavItem[]> = {
     N("/facilities", "Collection points", Building2),
     map,
     community,
+    miniGame,
     profile,
   ],
   ngo: [
@@ -111,6 +118,7 @@ export const NAV: Record<Role, NavItem[]> = {
     N("/facilities", "My locations", Building2),
     map,
     community,
+    miniGame,
     profile,
   ],
   admin: [
@@ -120,50 +128,115 @@ export const NAV: Record<Role, NavItem[]> = {
     N("/rewards", "Rewards catalogue", Gift),
     N("/admin/moderation", "Moderation & inbox", MessagesSquare),
     community,
+    miniGame,
     profile,
   ],
 };
 
-function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
+function SidebarNav({
+  isCollapsed = false,
+  onToggleCollapse,
+  onExpand,
+  onNavigate,
+}: {
+  isCollapsed?: boolean | undefined;
+  onToggleCollapse?: (() => void) | undefined;
+  onExpand?: (() => void) | undefined;
+  onNavigate?: (() => void) | undefined;
+}) {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const items = NAV[(user?.role ?? "citizen") as Role];
 
   return (
-    <div className="flex h-full flex-col">
-      <div className="px-5 py-5">
-        <Logo tone="light" />
+    <div className="flex h-full flex-col overflow-hidden">
+      <div
+        className={cn(
+          "flex items-center py-5 transition-all duration-300",
+          isCollapsed ? "justify-center px-2" : "gap-2.5 px-5",
+        )}
+      >
+        {onToggleCollapse ? (
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              onToggleCollapse();
+            }}
+            aria-label="Toggle sidebar"
+            aria-expanded={!isCollapsed}
+            title="Toggle sidebar"
+            className="group rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald active:scale-95"
+          >
+            <LogoMark tone="light" className="cursor-pointer transition-transform duration-200 group-hover:scale-105 group-hover:rotate-[-8deg]" />
+          </button>
+        ) : (
+          <LogoMark tone="light" />
+        )}
+
+        {!isCollapsed && (
+          <Link
+            to="/"
+            onClick={() => {
+              onExpand?.();
+              onNavigate?.();
+            }}
+            title="Go to Home"
+            className="font-display text-xl font-semibold tracking-tight text-forest-foreground transition-colors duration-200 hover:text-emerald-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald rounded-md px-1 -mx-1"
+          >
+            Resortify
+          </Link>
+        )}
       </div>
-      <nav className="flex-1 overflow-y-auto px-3 pb-6" aria-label="Dashboard">
+
+      <nav
+        className={cn("sidebar-scroll flex-1 overflow-y-auto pb-6", isCollapsed ? "px-2" : "px-3")}
+        aria-label="Dashboard"
+      >
         <ul className="space-y-1">
           {items.map((item) => (
             <li key={item.to}>
               <Link
                 to={item.to as "/dashboard"}
                 onClick={onNavigate}
+                title={item.label}
+                aria-label={item.label}
                 activeOptions={{ exact: item.to === "/dashboard" || item.to === "/items" }}
-                className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-sidebar-foreground/80 transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                className={cn(
+                  "flex items-center rounded-xl py-2.5 text-sm font-medium text-sidebar-foreground/80 transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
+                  isCollapsed ? "justify-center px-0" : "gap-3 px-3",
+                )}
                 activeProps={{ className: "bg-sidebar-accent text-sidebar-accent-foreground" }}
               >
-                <item.icon className="size-4" />
-                {item.label}
+                <item.icon className="size-4 shrink-0" />
+                {!isCollapsed && <span className="truncate">{item.label}</span>}
               </Link>
             </li>
           ))}
         </ul>
       </nav>
-      <div className="border-t border-sidebar-border p-4">
-        <div className="flex items-center gap-3">
-          <UserAvatar user={user} className="size-9" />
-          <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-semibold text-sidebar-foreground">{user?.name}</p>
-            <p className="truncate text-xs text-sidebar-foreground/60">{user?.email}</p>
+
+      <div className={cn("border-t border-sidebar-border", isCollapsed ? "p-3" : "p-4")}>
+        <div
+          className={cn(
+            "flex items-center",
+            isCollapsed ? "flex-col justify-center gap-2.5" : "gap-3",
+          )}
+        >
+          <div title={user?.name ?? "Account"} className="shrink-0">
+            <UserAvatar user={user} className="size-9" />
           </div>
+          {!isCollapsed && (
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-sm font-semibold text-sidebar-foreground">{user?.name}</p>
+              <p className="truncate text-xs text-sidebar-foreground/60">{user?.email}</p>
+            </div>
+          )}
           <button
             type="button"
             aria-label="Sign out"
             title="Sign out"
-            className="grid size-9 place-items-center rounded-lg text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+            className="grid size-9 shrink-0 place-items-center rounded-lg text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
             onClick={async () => {
               await logout();
               navigate({ to: "/login", replace: true });
@@ -179,10 +252,21 @@ function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
 
 export function AppShell({ children }: { children: ReactNode }) {
   const [open, setOpen] = useState(false);
+  const [isCollapsed, setIsCollapsed] = useState(false);
+
   return (
-    <div className="min-h-screen lg:grid lg:grid-cols-[17rem_1fr]">
-      <aside className="sticky top-0 hidden h-screen bg-sidebar text-sidebar-foreground lg:block">
-        <SidebarNav />
+    <div className="min-h-screen lg:flex">
+      <aside
+        className={cn(
+          "sticky top-0 hidden h-screen shrink-0 bg-sidebar text-sidebar-foreground lg:block transition-[width] duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)]",
+          isCollapsed ? "w-[4.5rem]" : "w-[17rem]",
+        )}
+      >
+        <SidebarNav
+          isCollapsed={isCollapsed}
+          onToggleCollapse={() => setIsCollapsed((c) => !c)}
+          onExpand={() => setIsCollapsed(false)}
+        />
       </aside>
 
       <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-border bg-background/90 px-4 backdrop-blur lg:hidden">
@@ -222,7 +306,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
       )}
 
-      <main className="min-w-0">{children}</main>
+      <main className="min-w-0 flex-1">{children}</main>
     </div>
   );
 }

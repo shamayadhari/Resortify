@@ -1,7 +1,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
-import { Camera, Loader2 } from "lucide-react";
+import { Camera, Check, Loader2, Sparkles } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -11,7 +11,15 @@ import { FormAlert, FormField } from "@/components/site/FormField";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useAuth } from "@/hooks/useAuth";
+import {
+  ECO_BADGES,
+  ECO_BADGE_EVENT,
+  getSavedEcoBadge,
+  saveEcoBadge,
+  type EcoBadgeOption,
+} from "@/lib/eco-badge";
 import { ROLE_LABELS } from "@/lib/roles";
+import { cn } from "@/lib/utils";
 import {
   changePasswordSchema,
   profileSchema,
@@ -37,25 +45,156 @@ export const Route = createFileRoute("/_authenticated/profile")({
   component: Profile,
 });
 
+const POP_IN = "animate-[dash-pop-in_460ms_cubic-bezier(0.34,1.56,0.64,1)_both]";
+const TACTILE_BTN = "transition-all duration-200 hover:scale-[1.02] active:scale-[0.97]";
+
 function Profile() {
   const { user } = useAuth();
+  const [badge, setBadge] = useState<EcoBadgeOption | null>(() => getSavedEcoBadge(user?._id));
+  const [draft, setDraft] = useState<ProfileInput>({
+    name: user?.name ?? "",
+    phone: user?.phone ?? "",
+    line1: user?.address?.line1 ?? "",
+    city: user?.address?.city ?? "",
+    state: user?.address?.state ?? "",
+    pincode: user?.address?.pincode ?? "",
+  });
+
+  useEffect(() => {
+    const sync = () => setBadge(getSavedEcoBadge(user?._id));
+    sync();
+    window.addEventListener(ECO_BADGE_EVENT, sync);
+    window.addEventListener("storage", sync);
+    return () => {
+      window.removeEventListener(ECO_BADGE_EVENT, sync);
+      window.removeEventListener("storage", sync);
+    };
+  }, [user?._id]);
+
+  useEffect(() => {
+    if (!user) return;
+    setDraft({
+      name: user.name ?? "",
+      phone: user.phone ?? "",
+      line1: user.address?.line1 ?? "",
+      city: user.address?.city ?? "",
+      state: user.address?.state ?? "",
+      pincode: user.address?.pincode ?? "",
+    });
+  }, [user]);
+
   if (!user) return null;
+
   return (
     <div className="mx-auto max-w-4xl px-5 py-8 md:px-10 md:py-12">
-      <p className="eyebrow">Account</p>
-      <h1 className="mt-2 text-3xl font-semibold text-foreground md:text-4xl">Your profile</h1>
-      <div className="mt-8 space-y-6">
-        <AvatarCard user={user} />
-        <DetailsCard user={user} />
-        <PasswordCard />
+      <div className={POP_IN} style={{ animationDelay: "0ms" }}>
+        <p className="eyebrow">Account</p>
+        <h1 className="mt-2 text-3xl font-semibold text-foreground md:text-4xl">Your profile</h1>
+      </div>
+
+      <div className="mt-6 space-y-6">
+        <ProfileStrengthBar user={user} badge={badge} draft={draft} delayMs={50} />
+        <AvatarCard user={user} badge={badge} delayMs={100} />
+        <DetailsCard user={user} delayMs={150} onDraftChange={setDraft} />
+        <PasswordCard delayMs={200} />
       </div>
     </div>
   );
 }
 
-function Card({ title, description, children }: { title: string; description?: string; children: ReactNode }) {
+function ProfileStrengthBar({
+  user,
+  badge,
+  draft,
+  delayMs,
+}: {
+  user: User;
+  badge: EcoBadgeOption | null;
+  draft: ProfileInput;
+  delayMs: number;
+}) {
+  const checks = [
+    { label: "Name", done: draft.name.trim().length >= 2 },
+    { label: "Photo / Badge", done: Boolean(user.avatarUrl || badge) },
+    { label: "Mobile", done: (draft.phone ?? "").trim().length >= 8 },
+    { label: "Address", done: (draft.line1 ?? "").trim().length >= 3 },
+    { label: "City", done: (draft.city ?? "").trim().length >= 2 },
+    { label: "State", done: (draft.state ?? "").trim().length >= 2 },
+    { label: "PIN", done: /^\d{6}$/.test((draft.pincode ?? "").trim()) },
+  ];
+  const completed = checks.filter((c) => c.done).length;
+  const pct = Math.round((completed / checks.length) * 100);
+
   return (
-    <section className="rounded-3xl border border-border bg-paper p-6 shadow-soft md:p-8">
+    <section
+      className={cn(
+        "rounded-3xl border border-border bg-paper p-5 shadow-soft md:px-7 md:py-5",
+        POP_IN,
+      )}
+      style={{ animationDelay: `${delayMs}ms` }}
+    >
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-2">
+          <span className="flex size-8 items-center justify-center rounded-xl bg-emerald/15 text-emerald">
+            <Sparkles className="size-4" />
+          </span>
+          <div>
+            <h2 className="text-sm font-semibold text-foreground">Profile strength</h2>
+            <p className="text-xs text-muted-foreground">
+              {completed === checks.length
+                ? "All set — ready for fast pickups & rewards."
+                : `${checks.length - completed} more to unlock a complete pickup profile`}
+            </p>
+          </div>
+        </div>
+        <span className="rounded-full bg-forest px-3 py-1 text-xs font-bold text-paper tabular-nums">
+          {completed}/{checks.length} · {pct}%
+        </span>
+      </div>
+
+      <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-secondary">
+        <div
+          className="h-full rounded-full bg-gradient-to-r from-forest to-emerald transition-all duration-500 ease-out"
+          style={{ width: `${pct}%` }}
+        />
+      </div>
+
+      <div className="mt-3 flex flex-wrap gap-1.5">
+        {checks.map((item) => (
+          <span
+            key={item.label}
+            className={cn(
+              "inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-medium transition-all duration-200",
+              item.done
+                ? "border-emerald/35 bg-emerald/10 text-forest"
+                : "border-border bg-secondary/50 text-muted-foreground",
+            )}
+          >
+            <Check className={cn("size-3", item.done ? "text-emerald" : "opacity-35")} />
+            {item.label}
+          </span>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function Card({
+  title,
+  description,
+  delayMs = 0,
+  children,
+}: {
+  title: string;
+  description?: string | undefined;
+  delayMs?: number | undefined;
+  children: ReactNode;
+}) {
+  return (
+    <section
+      className={cn("rounded-3xl border border-border bg-paper p-6 shadow-soft md:p-8", POP_IN)}
+      style={{ animationDelay: `${delayMs}ms` }}
+    >
       <h2 className="text-xl font-semibold text-foreground">{title}</h2>
       {description && <p className="mt-1 text-sm text-muted-foreground">{description}</p>}
       <div className="mt-6">{children}</div>
@@ -63,7 +202,15 @@ function Card({ title, description, children }: { title: string; description?: s
   );
 }
 
-function AvatarCard({ user }: { user: User }) {
+function AvatarCard({
+  user,
+  badge,
+  delayMs,
+}: {
+  user: User;
+  badge: EcoBadgeOption | null;
+  delayMs: number;
+}) {
   const { setUser } = useAuth();
   const inputRef = useRef<HTMLInputElement>(null);
   const [file, setFile] = useState<File | null>(null);
@@ -89,11 +236,21 @@ function AvatarCard({ user }: { user: User }) {
     },
   });
 
+  const toggleBadge = (b: EcoBadgeOption) => {
+    const nextId = badge?.id === b.id ? null : b.id;
+    saveEcoBadge(user._id, nextId);
+    toast.success(nextId ? `Eco-Badge set to ${b.icon} ${b.label}` : "Eco-Badge cleared");
+  };
+
   return (
-    <Card title="Profile photo" description="JPG, PNG or WebP, up to 2 MB.">
+    <Card
+      title="Profile photo"
+      description="Upload a photo (JPG, PNG or WebP, up to 2 MB) or pick an instant Eco-Badge."
+      delayMs={delayMs}
+    >
       <div className="flex flex-col gap-6 sm:flex-row sm:items-center">
         <UserAvatar user={user} src={preview} className="size-24 text-2xl" />
-        <div className="space-y-3">
+        <div className="flex-1 space-y-4">
           <input
             ref={inputRef}
             type="file"
@@ -109,21 +266,68 @@ function AvatarCard({ user }: { user: User }) {
               setFile(err ? null : f);
             }}
           />
-          <div className="flex flex-wrap gap-2">
-            <Button type="button" variant="soft" onClick={() => inputRef.current?.click()}>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button type="button" variant="soft" className={TACTILE_BTN} onClick={() => inputRef.current?.click()}>
               <Camera /> Choose photo
             </Button>
             {file && (
               <>
-                <Button type="button" variant="hero" disabled={mutation.isPending} onClick={() => mutation.mutate(file)}>
+                <Button
+                  type="button"
+                  variant="hero"
+                  className={TACTILE_BTN}
+                  disabled={mutation.isPending}
+                  onClick={() => mutation.mutate(file)}
+                >
                   {mutation.isPending && <Loader2 className="animate-spin" />} Save photo
                 </Button>
-                <Button type="button" variant="ghost" disabled={mutation.isPending} onClick={() => setFile(null)}>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  className={TACTILE_BTN}
+                  disabled={mutation.isPending}
+                  onClick={() => setFile(null)}
+                >
                   Cancel
                 </Button>
               </>
             )}
           </div>
+
+          <div>
+            <div className="mb-1.5 flex items-center gap-2 text-xs">
+              <span className="font-semibold text-foreground">Quick Eco-Badge</span>
+              <span className="text-muted-foreground">
+                {badge ? `${badge.label} active` : "Tap one to personalize"}
+              </span>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {ECO_BADGES.map((b) => {
+                const active = badge?.id === b.id;
+                return (
+                  <button
+                    key={b.id}
+                    type="button"
+                    onClick={() => toggleBadge(b)}
+                    aria-pressed={active}
+                    title={active ? `Remove ${b.label} badge` : `Use ${b.label} badge`}
+                    className={cn(
+                      "flex size-10 items-center justify-center rounded-full border text-lg transition-all duration-200 hover:scale-110 active:scale-95",
+                      b.bgClass,
+                      active
+                        ? cn("border-forest ring-2 shadow-sm scale-105 animate-[auth-pop-in_320ms_cubic-bezier(0.34,1.56,0.64,1)]", b.ringClass)
+                        : "border-border/80 opacity-85 hover:opacity-100",
+                    )}
+                  >
+                    <span role="img" aria-label={b.label}>
+                      {b.icon}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
           {fileError && <p className="text-xs font-medium text-destructive">{fileError}</p>}
           {mutation.isError && <p className="text-xs font-medium text-destructive">{mutation.error.message}</p>}
         </div>
@@ -132,7 +336,15 @@ function AvatarCard({ user }: { user: User }) {
   );
 }
 
-function DetailsCard({ user }: { user: User }) {
+function DetailsCard({
+  user,
+  delayMs,
+  onDraftChange,
+}: {
+  user: User;
+  delayMs: number;
+  onDraftChange: (draft: ProfileInput) => void;
+}) {
   const { setUser } = useAuth();
   const form = useForm<ProfileInput>({
     resolver: zodResolver(profileSchema),
@@ -146,6 +358,20 @@ function DetailsCard({ user }: { user: User }) {
     },
   });
   const { errors, isDirty } = form.formState;
+
+  useEffect(() => {
+    const subscription = form.watch((values) => {
+      onDraftChange({
+        name: values.name ?? "",
+        phone: values.phone ?? "",
+        line1: values.line1 ?? "",
+        city: values.city ?? "",
+        state: values.state ?? "",
+        pincode: values.pincode ?? "",
+      });
+    });
+    return () => subscription.unsubscribe();
+  }, [form, onDraftChange]);
 
   const mutation = useMutation({
     mutationFn: (v: ProfileInput) =>
@@ -162,7 +388,7 @@ function DetailsCard({ user }: { user: User }) {
   });
 
   return (
-    <Card title="Your details">
+    <Card title="Your details" delayMs={delayMs}>
       <div className="mb-6 flex flex-wrap items-center gap-3 rounded-2xl bg-secondary/60 px-4 py-3 text-sm">
         <span className="font-semibold text-foreground">{user.email}</span>
         <span className="ml-auto rounded-full border border-border bg-paper px-2.5 py-0.5 text-xs font-semibold text-muted-foreground">
@@ -192,7 +418,7 @@ function DetailsCard({ user }: { user: User }) {
           <Input id="pincode" inputMode="numeric" autoComplete="postal-code" maxLength={6} aria-invalid={!!errors.pincode} {...form.register("pincode")} />
         </FormField>
         <div className="flex items-end sm:justify-end">
-          <Button type="submit" variant="hero" disabled={mutation.isPending || !isDirty}>
+          <Button type="submit" variant="hero" className={TACTILE_BTN} disabled={mutation.isPending || !isDirty}>
             {mutation.isPending && <Loader2 className="animate-spin" />} Save changes
           </Button>
         </div>
@@ -201,7 +427,7 @@ function DetailsCard({ user }: { user: User }) {
   );
 }
 
-function PasswordCard() {
+function PasswordCard({ delayMs }: { delayMs: number }) {
   const form = useForm<ChangePasswordInput>({
     resolver: zodResolver(changePasswordSchema),
     defaultValues: { currentPassword: "", newPassword: "", confirmPassword: "" },
@@ -217,7 +443,7 @@ function PasswordCard() {
   });
 
   return (
-    <Card title="Change password">
+    <Card title="Change password" delayMs={delayMs}>
       <form className="grid gap-5 sm:grid-cols-3" noValidate onSubmit={form.handleSubmit((v) => mutation.mutate(v))}>
         {mutation.isError && <div className="sm:col-span-3"><FormAlert>{mutation.error.message}</FormAlert></div>}
         <FormField id="currentPassword" label="Current password" error={errors.currentPassword?.message}>
@@ -230,7 +456,7 @@ function PasswordCard() {
           <Input id="confirmPassword" type="password" autoComplete="new-password" {...form.register("confirmPassword")} />
         </FormField>
         <div className="sm:col-span-3 flex justify-end">
-          <Button type="submit" variant="hero" disabled={mutation.isPending}>
+          <Button type="submit" variant="hero" className={TACTILE_BTN} disabled={mutation.isPending}>
             {mutation.isPending && <Loader2 className="animate-spin" />} Update password
           </Button>
         </div>

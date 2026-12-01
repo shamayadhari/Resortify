@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { Loader2 } from "lucide-react";
-import type { ReactNode, SelectHTMLAttributes } from "react";
+import { useEffect, useState, type ReactNode, type SelectHTMLAttributes } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -86,11 +86,79 @@ export function Pill({ tone = "neutral", children }: { tone?: Tone; children: Re
   );
 }
 
-export function Stat({ label, value, hint }: { label: string; value: ReactNode; hint?: string }) {
+function AnimatedNumber({ value }: { value: number }) {
+  const [display, setDisplay] = useState(0);
+
+  useEffect(() => {
+    if (typeof window === "undefined") {
+      setDisplay(value);
+      return;
+    }
+    if (
+      value === 0 ||
+      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
+    ) {
+      setDisplay(value);
+      return;
+    }
+
+    let frame = 0;
+    const duration = 650;
+    const start = performance.now();
+    const tick = (now: number) => {
+      const progress = Math.min(1, (now - start) / duration);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      setDisplay(Math.round(value * eased));
+      if (progress < 1) frame = window.requestAnimationFrame(tick);
+    };
+    frame = window.requestAnimationFrame(tick);
+    return () => {
+      if (frame) window.cancelAnimationFrame(frame);
+    };
+  }, [value]);
+
+  return <>{display.toLocaleString("en-IN")}</>;
+}
+
+export function Stat({
+  label,
+  value,
+  hint,
+  icon,
+  badgeClassName,
+  className,
+}: {
+  label: string;
+  value: ReactNode;
+  hint?: string;
+  icon?: ReactNode;
+  badgeClassName?: string;
+  className?: string;
+}) {
   return (
-    <div className="rounded-2xl border border-border bg-paper p-4 shadow-soft">
-      <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{label}</p>
-      <p className="mt-1 font-display text-3xl font-semibold text-foreground">{value}</p>
+    <div
+      className={cn(
+        "rounded-2xl border border-border bg-paper p-4 shadow-soft transition-all duration-200 hover:-translate-y-1 hover:scale-[1.02] hover:border-emerald/45 hover:shadow-md",
+        className,
+      )}
+    >
+      <div className="flex items-center justify-between gap-2">
+        <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{label}</p>
+        {icon && (
+          <span
+            aria-hidden="true"
+            className={cn(
+              "grid size-8 shrink-0 place-items-center rounded-xl bg-emerald/15 text-forest",
+              badgeClassName,
+            )}
+          >
+            {icon}
+          </span>
+        )}
+      </div>
+      <p className="mt-1 font-display text-3xl font-semibold text-foreground">
+        {typeof value === "number" ? <AnimatedNumber value={value} /> : value}
+      </p>
       {hint && <p className="mt-1 text-xs text-muted-foreground">{hint}</p>}
     </div>
   );
@@ -100,13 +168,16 @@ export function EmptyState({
   title,
   children,
   action,
+  icon,
 }: {
   title: string;
   children?: ReactNode;
   action?: ReactNode;
+  icon?: ReactNode;
 }) {
   return (
     <div className="rounded-2xl border border-dashed border-border bg-background/60 px-6 py-10 text-center">
+      {icon && <div className="mb-3 flex justify-center">{icon}</div>}
       <p className="font-semibold text-foreground">{title}</p>
       {children && (
         <p className="mx-auto mt-1 max-w-md text-sm text-muted-foreground">{children}</p>

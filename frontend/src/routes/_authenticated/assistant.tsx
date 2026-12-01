@@ -33,7 +33,13 @@ function Assistant() {
     onSuccess: (a, q) =>
       setTurns((t) => t.map((x, i) => (i === t.length - 1 && x.q === q ? { ...x, a } : x))),
   });
-  useEffect(() => end.current?.scrollIntoView({ block: "end", behavior: "smooth" }), [turns]);
+  useEffect(() => {
+    if (turns.length > 0) {
+      end.current?.scrollIntoView({ block: "end", behavior: "smooth" });
+    }
+  }, [turns]);
+
+  const topicList = Array.isArray(topics.data) ? topics.data : [];
 
   function send(q: string) {
     const clean = q.trim();
@@ -54,20 +60,28 @@ function Assistant() {
         <div className="min-h-48 space-y-5" aria-live="polite">
           {turns.length === 0 && (
             <div>
-              <p className="text-sm text-muted-foreground">Try one of these:</p>
-              <div className="mt-3 flex flex-wrap gap-2">
-                {(topics.data ?? []).map((t) => (
-                  <Button
-                    key={t.id}
-                    type="button"
-                    size="sm"
-                    variant="soft"
-                    onClick={() => send(t.title)}
-                  >
-                    {t.title}
-                  </Button>
-                ))}
-              </div>
+              {topicList.length > 0 ? (
+                <>
+                  <p className="text-sm text-muted-foreground">Try one of these:</p>
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    {topicList.map((t) => (
+                      <Button
+                        key={t.id}
+                        type="button"
+                        size="sm"
+                        variant="soft"
+                        onClick={() => send(t.title)}
+                      >
+                        {t.title}
+                      </Button>
+                    ))}
+                  </div>
+                </>
+              ) : (
+                <p className="text-sm text-muted-foreground">
+                  Ask a question below about batteries, e-waste sorting, pickups, or fair prices.
+                </p>
+              )}
             </div>
           )}
           {turns.map((t, i) => (
@@ -77,16 +91,16 @@ function Assistant() {
               </p>
               {t.a ? (
                 <div className="max-w-[90%] rounded-2xl rounded-bl-sm border border-border bg-background px-4 py-3 text-sm">
-                  <p>{t.a.answer}</p>
-                  {t.a.related && t.a.related.length > 0 && (
+                  <p>{t.a.answer ?? "No answer returned."}</p>
+                  {Array.isArray(t.a.related) && t.a.related.length > 0 && t.a.related[0] && (
                     <div className="mt-3 border-t border-border pt-3">
                       <p className="text-xs font-semibold text-muted-foreground">
-                        Related: {t.a.related[0]!.title}
+                        Related: {t.a.related[0].title}
                       </p>
-                      <p className="mt-1">{t.a.related[0]!.answer}</p>
+                      <p className="mt-1">{t.a.related[0].answer}</p>
                     </div>
                   )}
-                  {t.a.actions.length > 0 && (
+                  {Array.isArray(t.a.actions) && t.a.actions.length > 0 && (
                     <div className="mt-3 flex flex-wrap gap-2">
                       {t.a.actions.map((a) => (
                         <Button key={a.to} asChild size="sm" variant="emerald">
@@ -100,7 +114,7 @@ function Assistant() {
                       This sounds like: {t.a.itemHint.label}.
                     </p>
                   )}
-                  {t.a.sources.length > 0 && (
+                  {Array.isArray(t.a.sources) && t.a.sources.length > 0 && (
                     <p className="mt-2 text-xs text-muted-foreground">
                       From the guide: {t.a.sources.map((s) => s.title).join(", ")}
                     </p>

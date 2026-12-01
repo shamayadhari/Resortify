@@ -1,7 +1,15 @@
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight, CheckCircle2, Circle } from "lucide-react";
-import type { ReactNode } from "react";
+import {
+  ArrowRight,
+  CheckCircle2,
+  Circle,
+  PackageCheck,
+  Sparkles,
+  Tag,
+  Truck,
+} from "lucide-react";
+import { useState, type ReactNode } from "react";
 import {
   Bar,
   BarChart,
@@ -57,6 +65,41 @@ const sum = (v: unknown) =>
 const at = (v: unknown, k: string) =>
   v && typeof v === "object" ? ((v as Record<string, number>)[k] ?? 0) : 0;
 
+const DASH_POP = "animate-[dash-pop-in_460ms_cubic-bezier(0.34,1.56,0.64,1)_both]";
+
+const ECO_TIPS = [
+  "🌱 Tip of the day: Repairing 1 laptop saves ~190 kg of CO₂ (est.) — ready to give an item its next life?",
+  "🔋 Tip of the day: Recycling old cables and chargers keeps valuable copper circulating in local industry.",
+  "🪑 Tip of the day: Tightening one loose chair joint can add years of everyday use before recycling is needed.",
+  "📱 Tip of the day: One working phone donated to an NGO can connect a student or local shelter.",
+  "♻️ Tip of the day: Sorting e-waste by category helps verified recyclers recover up to ~3× more clean material.",
+] as const;
+
+function DailyEcoSpark() {
+  const [tipIdx, setTipIdx] = useState(0);
+  const tip = ECO_TIPS[tipIdx] ?? ECO_TIPS[0];
+
+  return (
+    <div
+      className={`mt-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-emerald/30 bg-[#E7EFE9]/75 px-4 py-3 text-sm text-forest shadow-soft ${DASH_POP} [animation-delay:50ms]`}
+    >
+      <p
+        key={tipIdx}
+        className="min-w-0 flex-1 font-medium leading-snug animate-[dash-pop-in_340ms_cubic-bezier(0.34,1.56,0.64,1)_both]"
+      >
+        {tip}
+      </p>
+      <button
+        type="button"
+        onClick={() => setTipIdx((i) => (i + 1) % ECO_TIPS.length)}
+        className="shrink-0 cursor-pointer rounded-full border border-emerald/35 bg-paper px-3 py-1 text-xs font-semibold text-forest transition-all duration-200 hover:scale-[1.03] hover:bg-secondary active:scale-[0.96]"
+      >
+        Next tip ✨
+      </button>
+    </div>
+  );
+}
+
 function Dashboard() {
   const { user } = useAuth();
   const summary = useQuery({
@@ -70,14 +113,17 @@ function Dashboard() {
 
   return (
     <Page>
-      <PageHeader
-        eyebrow={`${ROLE_LABELS[role]} dashboard`}
-        title={role === "admin" ? "Platform overview" : `Hello, ${firstName}.`}
-        subtitle={
-          role === "citizen" ? "Here's where your items will start their next lives." : undefined
-        }
-      />
-      <div className="mt-8 space-y-6">
+      <div className={DASH_POP}>
+        <PageHeader
+          eyebrow={`${ROLE_LABELS[role]} dashboard`}
+          title={role === "admin" ? "Platform overview" : `Hello, ${firstName}.`}
+          subtitle={
+            role === "citizen" ? "Here's where your items will start their next lives." : undefined
+          }
+        />
+      </div>
+      <DailyEcoSpark />
+      <div className="mt-6 space-y-6">
         <VerificationBanner />
         {summary.isPending && <Loading rows={2} />}
         {summary.isError && (
@@ -103,7 +149,11 @@ function Action({
   variant?: "hero" | "soft";
 }) {
   return (
-    <Button asChild variant={variant}>
+    <Button
+      asChild
+      variant={variant}
+      className="transition-all duration-200 hover:scale-[1.02] active:scale-[0.97]"
+    >
       <Link to={to as "/dashboard"}>{children}</Link>
     </Button>
   );
@@ -226,28 +276,59 @@ function CitizenBody({ s, user, org }: { s: Summary; user: User; org: boolean })
   const active =
     pickups.data?.items.filter((p) => !["delivered", "cancelled"].includes(p.status)) ?? [];
 
+  const activePickupsCount =
+    at(s.pickups, "requested") +
+    at(s.pickups, "accepted") +
+    at(s.pickups, "on_the_way") +
+    at(s.pickups, "collected");
+
   return (
     <>
       <Stats>
-        <Stat label="Items reported" value={sum(s.items)} />
-        <Stat
-          label="Active pickups"
-          value={
-            at(s.pickups, "requested") +
-            at(s.pickups, "accepted") +
-            at(s.pickups, "on_the_way") +
-            at(s.pickups, "collected")
-          }
-        />
-        <Stat label="Active listings" value={num(s.activeListings)} />
-        {org ? (
-          <Stat label="Drives" value={sum(s.drives)} />
-        ) : (
-          <Stat label="Reward points" value={num(s.points)} />
-        )}
+        <div className={`${DASH_POP} [animation-delay:100ms]`}>
+          <Stat
+            label="Items reported"
+            value={sum(s.items)}
+            icon={<PackageCheck className="size-4" />}
+            badgeClassName="bg-emerald/15 text-forest"
+          />
+        </div>
+        <div className={`${DASH_POP} [animation-delay:150ms]`}>
+          <Stat
+            label="Active pickups"
+            value={activePickupsCount}
+            icon={<Truck className="size-4" />}
+            badgeClassName="bg-sky-500/12 text-sky-900"
+          />
+        </div>
+        <div className={`${DASH_POP} [animation-delay:200ms]`}>
+          <Stat
+            label="Active listings"
+            value={num(s.activeListings)}
+            icon={<Tag className="size-4" />}
+            badgeClassName="bg-amber-500/12 text-amber-900"
+          />
+        </div>
+        <div className={`${DASH_POP} [animation-delay:250ms]`}>
+          {org ? (
+            <Stat
+              label="Drives"
+              value={sum(s.drives)}
+              icon={<Sparkles className="size-4" />}
+              badgeClassName="bg-moss/20 text-forest"
+            />
+          ) : (
+            <Stat
+              label="Reward points"
+              value={num(s.points)}
+              icon={<Sparkles className="size-4" />}
+              badgeClassName="bg-moss/20 text-forest"
+            />
+          )}
+        </div>
       </Stats>
 
-      <div className="flex flex-wrap gap-3">
+      <div className={`flex flex-wrap gap-3 ${DASH_POP} [animation-delay:300ms]`}>
         <Action to="/items/new" variant="hero">
           Scan or report an item <ArrowRight />
         </Action>
@@ -257,86 +338,58 @@ function CitizenBody({ s, user, org }: { s: Summary; user: User; org: boolean })
       </div>
 
       <div className="grid gap-6 lg:grid-cols-[1.1fr_1fr]">
-        <Panel
-          title="Recent items"
-          actions={
-            <Link to="/items" className="text-sm font-semibold text-primary hover:underline">
-              View all
-            </Link>
-          }
-        >
-          <QueryView
-            query={items}
-            empty={(d) =>
-              d.items.length === 0 ? (
-                <EmptyState
-                  title="No items yet"
-                  action={
-                    <Action to="/items/new" variant="hero">
-                      Report your first item
-                    </Action>
-                  }
-                >
-                  Report an item to see its best next life.
-                </EmptyState>
-              ) : null
+        <div className={`${DASH_POP} [animation-delay:350ms]`}>
+          <Panel
+            title="Recent items"
+            actions={
+              <Link to="/items" className="text-sm font-semibold text-primary hover:underline">
+                View all
+              </Link>
             }
           >
-            {(d) => (
-              <ul className="divide-y divide-border">
-                {d.items.map((i) => (
-                  <li key={i._id}>
-                    <Link
-                      to="/items/$itemId"
-                      params={{ itemId: i._id }}
-                      className="flex items-center gap-4 py-3 hover:opacity-90"
-                    >
-                      <ItemThumb
-                        url={resolveApiAssetUrl(i.images[0]?.url)}
-                        alt=""
-                        className="size-12"
-                      />
-                      <div className="min-w-0 flex-1">
-                        <p className="truncate font-semibold text-foreground">{i.title}</p>
-                        <p className="text-xs text-muted-foreground">
-                          {label(i.category)} · {kg(i.weightKg)}
-                        </p>
-                      </div>
-                      <Pill tone={ITEM_STATUS[i.status].tone}>{ITEM_STATUS[i.status].label}</Pill>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </QueryView>
-        </Panel>
-
-        <div className="space-y-6">
-          <Panel title="Pickups in progress">
             <QueryView
-              query={pickups}
-              empty={() =>
-                active.length === 0 ? (
-                  <p className="text-sm text-muted-foreground">No pickups in progress.</p>
+              query={items}
+              empty={(d) =>
+                d.items.length === 0 ? (
+                  <EmptyState
+                    title="No items yet"
+                    icon={
+                      <div className="grid size-12 place-items-center rounded-2xl border border-emerald/30 bg-[#E7EFE9] text-forest shadow-soft animate-[dash-float_4.5s_ease-in-out_infinite]">
+                        <PackageCheck className="size-6 text-emerald" />
+                      </div>
+                    }
+                    action={
+                      <Action to="/items/new" variant="hero">
+                        Report your first item
+                      </Action>
+                    }
+                  >
+                    Report an item to see its best next life.
+                  </EmptyState>
                 ) : null
               }
             >
-              {() => (
-                <ul className="space-y-3">
-                  {active.map((p) => (
-                    <li key={p._id}>
+              {(d) => (
+                <ul className="divide-y divide-border">
+                  {d.items.map((i) => (
+                    <li key={i._id}>
                       <Link
-                        to="/pickups/$pickupId"
-                        params={{ pickupId: p._id }}
-                        className="flex items-center justify-between gap-3 rounded-xl border border-border px-4 py-3 hover:bg-secondary/50"
+                        to="/items/$itemId"
+                        params={{ itemId: i._id }}
+                        className="flex items-center gap-4 py-3 hover:opacity-90"
                       >
-                        <span className="text-sm font-medium">
-                          {dateLabel(p.preferredDate)} · {p.items.length || "Recurring"}{" "}
-                          {p.items.length ? "item(s)" : "pickup"}
-                        </span>
-                        <Pill tone={PICKUP_STATUS[p.status].tone}>
-                          {PICKUP_STATUS[p.status].label}
-                        </Pill>
+                        <ItemThumb
+                          url={resolveApiAssetUrl(i.images[0]?.url)}
+                          alt=""
+                          className="size-12"
+                        />
+                        <div className="min-w-0 flex-1">
+                          <p className="truncate font-semibold text-foreground">{i.title}</p>
+                          <p className="text-xs text-muted-foreground">
+                            {label(i.category)} · {kg(i.weightKg)}
+                          </p>
+                        </div>
+                        <Pill tone={ITEM_STATUS[i.status].tone}>{ITEM_STATUS[i.status].label}</Pill>
                       </Link>
                     </li>
                   ))}
@@ -344,43 +397,91 @@ function CitizenBody({ s, user, org }: { s: Summary; user: User; org: boolean })
               )}
             </QueryView>
           </Panel>
+        </div>
+
+        <div className="space-y-6">
+          <div className={`${DASH_POP} [animation-delay:400ms]`}>
+            <Panel title="Pickups in progress">
+              <QueryView
+                query={pickups}
+                empty={() =>
+                  active.length === 0 ? (
+                    <p className="text-sm text-muted-foreground">No pickups in progress.</p>
+                  ) : null
+                }
+              >
+                {() => (
+                  <ul className="space-y-3">
+                    {active.map((p) => (
+                      <li key={p._id}>
+                        <Link
+                          to="/pickups/$pickupId"
+                          params={{ pickupId: p._id }}
+                          className="flex items-center justify-between gap-3 rounded-xl border border-border px-4 py-3 hover:bg-secondary/50"
+                        >
+                          <span className="text-sm font-medium">
+                            {dateLabel(p.preferredDate)} · {p.items.length || "Recurring"}{" "}
+                            {p.items.length ? "item(s)" : "pickup"}
+                          </span>
+                          <Pill tone={PICKUP_STATUS[p.status].tone}>
+                            {PICKUP_STATUS[p.status].label}
+                          </Pill>
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </QueryView>
+            </Panel>
+          </div>
 
           {done < checklist.length && (
-            <Panel
-              title="Complete your profile"
-              actions={
-                <span className="text-sm font-semibold text-muted-foreground">
-                  {done}/{checklist.length}
-                </span>
-              }
-            >
-              <Progress value={(done / checklist.length) * 100} className="h-2 bg-secondary" />
-              <ul className="mt-4 space-y-2">
-                {checklist.map((i) => (
-                  <li key={i.label} className="flex items-center gap-3 text-sm">
-                    {i.done ? (
-                      <CheckCircle2 className="size-5 text-success" />
-                    ) : (
-                      <Circle className="size-5 text-muted-foreground/50" />
-                    )}
-                    <span
-                      className={i.done ? "text-muted-foreground line-through" : "text-foreground"}
-                    >
-                      {i.label}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-              <p className="mt-4 text-xs text-muted-foreground">
-                Your city and PIN code let us match you with collectors, dealers and NGOs in your
-                area, and fill in pickup forms for you.
-              </p>
-              <Button asChild variant="hero" className="mt-4">
-                <Link to="/profile">
-                  Edit profile <ArrowRight />
-                </Link>
-              </Button>
-            </Panel>
+            <div className={`${DASH_POP} [animation-delay:450ms]`}>
+              <Panel
+                title="Complete your profile"
+                actions={
+                  <span className="text-sm font-semibold text-muted-foreground">
+                    {done}/{checklist.length}
+                  </span>
+                }
+              >
+                <Progress value={(done / checklist.length) * 100} className="h-2 bg-secondary" />
+                <ul className="mt-4 space-y-1">
+                  {checklist.map((i) => (
+                    <li key={i.label}>
+                      <Link
+                        to="/profile"
+                        className="group -mx-2.5 flex items-center gap-3 rounded-xl px-2.5 py-1.5 text-sm transition-all duration-200 hover:translate-x-1 hover:bg-[#E7EFE9]/75"
+                      >
+                        {i.done ? (
+                          <CheckCircle2 className="size-5 shrink-0 text-success" />
+                        ) : (
+                          <Circle className="size-5 shrink-0 text-muted-foreground/50 transition-colors group-hover:text-emerald" />
+                        )}
+                        <span
+                          className={i.done ? "text-muted-foreground line-through" : "text-foreground"}
+                        >
+                          {i.label}
+                        </span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+                <p className="mt-4 text-xs text-muted-foreground">
+                  Your city and PIN code let us match you with collectors, dealers and NGOs in your
+                  area, and fill in pickup forms for you.
+                </p>
+                <Button
+                  asChild
+                  variant="hero"
+                  className="mt-4 transition-all duration-200 hover:scale-[1.02] active:scale-[0.97]"
+                >
+                  <Link to="/profile">
+                    Edit profile <ArrowRight />
+                  </Link>
+                </Button>
+              </Panel>
+            </div>
           )}
         </div>
       </div>

@@ -29,6 +29,7 @@ import { Route as AuthenticatedDrivesRouteImport } from './routes/_authenticated
 import { Route as AuthenticatedFacilitiesRouteImport } from './routes/_authenticated/facilities'
 import { Route as AuthenticatedImpactRouteImport } from './routes/_authenticated/impact'
 import { Route as AuthenticatedMapRouteImport } from './routes/_authenticated/map'
+import { Route as AuthenticatedMiniGameRouteImport } from './routes/_authenticated/mini-game'
 import { Route as AuthenticatedPricesRouteImport } from './routes/_authenticated/prices'
 import { Route as AuthenticatedProfileRouteImport } from './routes/_authenticated/profile'
 import { Route as AuthenticatedRecyclerRouteImport } from './routes/_authenticated/recycler'
@@ -145,6 +146,11 @@ const AuthenticatedMapRoute = AuthenticatedMapRouteImport.update({
   path: '/map',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedMiniGameRoute = AuthenticatedMiniGameRouteImport.update({
+  id: '/mini-game',
+  path: '/mini-game',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedPricesRoute = AuthenticatedPricesRouteImport.update({
   id: '/prices',
   path: '/prices',
@@ -254,6 +260,7 @@ export interface FileRoutesByFullPath {
   '/facilities': typeof AuthenticatedFacilitiesRoute
   '/impact': typeof AuthenticatedImpactRoute
   '/map': typeof AuthenticatedMapRoute
+  '/mini-game': typeof AuthenticatedMiniGameRoute
   '/prices': typeof AuthenticatedPricesRoute
   '/profile': typeof AuthenticatedProfileRoute
   '/recycler': typeof AuthenticatedRecyclerRoute
@@ -291,6 +298,7 @@ export interface FileRoutesByTo {
   '/facilities': typeof AuthenticatedFacilitiesRoute
   '/impact': typeof AuthenticatedImpactRoute
   '/map': typeof AuthenticatedMapRoute
+  '/mini-game': typeof AuthenticatedMiniGameRoute
   '/prices': typeof AuthenticatedPricesRoute
   '/profile': typeof AuthenticatedProfileRoute
   '/recycler': typeof AuthenticatedRecyclerRoute
@@ -330,6 +338,7 @@ export interface FileRoutesById {
   '/_authenticated/facilities': typeof AuthenticatedFacilitiesRoute
   '/_authenticated/impact': typeof AuthenticatedImpactRoute
   '/_authenticated/map': typeof AuthenticatedMapRoute
+  '/_authenticated/mini-game': typeof AuthenticatedMiniGameRoute
   '/_authenticated/prices': typeof AuthenticatedPricesRoute
   '/_authenticated/profile': typeof AuthenticatedProfileRoute
   '/_authenticated/recycler': typeof AuthenticatedRecyclerRoute
@@ -369,6 +378,7 @@ export interface FileRouteTypes {
     | '/facilities'
     | '/impact'
     | '/map'
+    | '/mini-game'
     | '/prices'
     | '/profile'
     | '/recycler'
@@ -406,6 +416,7 @@ export interface FileRouteTypes {
     | '/facilities'
     | '/impact'
     | '/map'
+    | '/mini-game'
     | '/prices'
     | '/profile'
     | '/recycler'
@@ -444,6 +455,7 @@ export interface FileRouteTypes {
     | '/_authenticated/facilities'
     | '/_authenticated/impact'
     | '/_authenticated/map'
+    | '/_authenticated/mini-game'
     | '/_authenticated/prices'
     | '/_authenticated/profile'
     | '/_authenticated/recycler'
@@ -620,6 +632,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedMapRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/mini-game': {
+      id: '/_authenticated/mini-game'
+      path: '/mini-game'
+      fullPath: '/mini-game'
+      preLoaderRoute: typeof AuthenticatedMiniGameRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/prices': {
       id: '/_authenticated/prices'
       path: '/prices'
@@ -744,6 +763,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedFacilitiesRoute: typeof AuthenticatedFacilitiesRoute
   AuthenticatedImpactRoute: typeof AuthenticatedImpactRoute
   AuthenticatedMapRoute: typeof AuthenticatedMapRoute
+  AuthenticatedMiniGameRoute: typeof AuthenticatedMiniGameRoute
   AuthenticatedPricesRoute: typeof AuthenticatedPricesRoute
   AuthenticatedProfileRoute: typeof AuthenticatedProfileRoute
   AuthenticatedRecyclerRoute: typeof AuthenticatedRecyclerRoute
@@ -770,6 +790,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedFacilitiesRoute: AuthenticatedFacilitiesRoute,
   AuthenticatedImpactRoute: AuthenticatedImpactRoute,
   AuthenticatedMapRoute: AuthenticatedMapRoute,
+  AuthenticatedMiniGameRoute: AuthenticatedMiniGameRoute,
   AuthenticatedPricesRoute: AuthenticatedPricesRoute,
   AuthenticatedProfileRoute: AuthenticatedProfileRoute,
   AuthenticatedRecyclerRoute: AuthenticatedRecyclerRoute,

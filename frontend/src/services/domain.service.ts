@@ -1,6 +1,6 @@
 import type { Role } from "@/lib/roles";
 
-import { api } from "./api";
+import { ApiError, api } from "./api";
 import type {
   AssistantAnswer,
   Catalog,
@@ -44,9 +44,45 @@ const put = async <T>(url: string, body?: unknown) => (await api.put<T>(url, bod
 const patch = async <T>(url: string, body?: unknown) => (await api.patch<T>(url, body ?? {})).data;
 const del = async <T>(url: string) => (await api.delete<T>(url)).data;
 
+const emptyPaged = <T>(p?: Params): Paged<T> => ({
+  items: [],
+  page: Number(p?.["page"]) || 1,
+  limit: Number(p?.["limit"]) || 20,
+  total: 0,
+  pages: 0,
+});
+
+/**
+ * Phase 1 backend currently mounts /health, /auth/*, /users/me*, and /contact.
+ * When a read-only Phase 2-7 endpoint returns 404 NOT_FOUND, resolve cleanly to
+ * zero/empty initial state so newly registered users don't see an error banner.
+ */
+async function getOrEmpty<T>(
+  url: string,
+  fallback: (params?: Params) => T | Promise<T>,
+  params?: Params,
+): Promise<T> {
+  try {
+    return await get<T>(url, params);
+  } catch (err) {
+    if (err instanceof ApiError && err.status === 404) {
+      return fallback(params);
+    }
+    throw err;
+  }
+}
+
 // ---- Phase 2 ----
 export const itemsApi = {
-  catalog: () => get<Catalog>("/catalog"),
+  catalog: () =>
+    getOrEmpty<Catalog>("/catalog", () => ({
+      categories: [],
+      conditions: [
+        { key: "working", label: "Working" },
+        { key: "repairable", label: "Needs repair" },
+        { key: "not_working", label: "Not working" },
+      ],
+    })),
   classify: (title: string, description: string) =>
     post<{ classification: Classification }>("/classify", { title, description }).then(
       (r) => r.classification,
@@ -58,7 +94,7 @@ export const itemsApi = {
     files.forEach((f) => form.append("images", f));
     return (await api.post<{ item: WasteItem }>("/items", form)).data.item;
   },
-  list: (p?: Params) => get<Paged<WasteItem>>("/items", p),
+  list: (p?: Params) => getOrEmpty<Paged<WasteItem>>("/items", emptyPaged, p),
   get: (id: Id) => get<{ item: WasteItem; events: LifecycleEvent[] }>(`/items/${id}`),
   update: (
     id: Id,
@@ -83,12 +119,18 @@ export interface FacilityInput {
   certifications: string[];
 }
 export const facilitiesApi = {
-  search: (p?: Params) => get<{ items: Facility[] }>("/facilities", p).then((r) => r.items),
-  mine: () => get<{ items: Facility[] }>("/facilities/mine").then((r) => r.items),
+  search: (p?: Params) =>
+    getOrEmpty<{ items: Facility[] }>("/facilities", () => ({ items: [] }), p).then(
+      (r) => r.items,
+    ),
+  mine: () =>
+    getOrEmpty<{ items: Facility[] }>("/facilities/mine", () => ({ items: [] })).then(
+      (r) => r.items,
+    ),
   create: (b: FacilityInput) => post<{ facility: Facility }>("/facilities", b),
   update: (id: Id, b: FacilityInput) => put<{ facility: Facility }>(`/facilities/${id}`, b),
   remove: (id: Id) => del(`/facilities/${id}`),
-  adminList: (p?: Params) => get<Paged<Facility>>("/admin/facilities", p),
+  adminList: (p?: Params) => getOrEmpty<Paged<Facility>>("/admin/facilities", emptyPaged, p),
   verify: (id: Id, verified: boolean) =>
     post<{ facility: Facility }>(`/admin/facilities/${id}/verify`, { verified }),
 };
@@ -103,7 +145,7 @@ export interface PickupInput {
   notes?: string | undefined;
 }
 export const pickupsApi = {
-  list: (p?: Params) => get<Paged<Pickup>>("/pickups", p),
+  list: (p?: Params) => getOrEmpty<Paged<Pickup>>("/pickups", emptyPaged, p),
   get: (id: Id) => get<{ pickup: Pickup }>(`/pickups/${id}`).then((r) => r.pickup),
   create: (b: PickupInput) => post<{ pickup: Pickup }>("/pickups", b).then((r) => r.pickup),
   accept: (id: Id) => post<{ pickup: Pickup }>(`/pickups/${id}/accept`).then((r) => r.pickup),
@@ -122,7 +164,7 @@ export const pickupsApi = {
 
 // ---- Phase 4 ----
 export const marketApi = {
-  list: (p?: Params) => get<Paged<Listing>>("/marketplace", p),
+  list: (p?: Params) => getOrEmpty<Paged<Listing>>("/marketplace", emptyPaged, p),
   get: (id: Id) => get<{ listing: Listing; myOffer: Offer | null }>(`/marketplace/${id}`),
   create: (b: {
     itemId?: Id | undefined;
@@ -138,19 +180,34 @@ export const marketApi = {
   offer: (id: Id, b: { price: number; message?: string | undefined }) =>
     post<{ offer: Offer }>(`/marketplace/${id}/offers`, b),
   offers: (id: Id) => get<{ offers: Offer[] }>(`/marketplace/${id}/offers`).then((r) => r.offers),
-  myOffers: () => get<{ offers: Offer[] }>("/marketplace/offers/mine").then((r) => r.offers),
+  myOffers: () =>
+    getOrEmpty<{ offers: Offer[] }>("/marketplace/offers/mine", () => ({ offers: [] })).then(
+      (r) => r.offers,
+    ),
   respond: (offerId: Id, accept: boolean) => post(`/offers/${offerId}/respond`, { accept }),
   withdrawOffer: (offerId: Id) => post(`/offers/${offerId}/withdraw`),
 };
 export const pricesApi = {
   estimate: (p: Params) => get<PriceEstimate>("/prices/estimate", p),
-  market: (city?: string) => get<{ city: string; rates: MarketRate[] }>("/prices/market", { city }),
-  mine: () => get<{ rates: MyRate[] }>("/prices/rates/mine").then((r) => r.rates),
+  market: (city?: string) =>
+    getOrEmpty<{ city: string; rates: MarketRate[] }>(
+      "/prices/market",
+      () => ({ city: city ?? "", rates: [] }),
+      { city },
+    ),
+  mine: () =>
+    getOrEmpty<{ rates: MyRate[] }>("/prices/rates/mine", () => ({ rates: [] })).then(
+      (r) => r.rates,
+    ),
   save: (rates: MyRate[]) => put<{ rates: MyRate[] }>("/prices/rates", { rates }),
 };
 export const recyclerApi = {
   items: (stage: "incoming" | "received" | "processed", p?: Params) =>
-    get<Paged<WasteItem & { facility?: { name: string } }>>("/recycler/items", { stage, ...p }),
+    getOrEmpty<Paged<WasteItem & { facility?: { name: string } }>>(
+      "/recycler/items",
+      emptyPaged,
+      { stage, ...p },
+    ),
   receive: (id: Id, receivedWeightKg: number) =>
     post<{ item: WasteItem; weightMismatch: boolean }>(`/recycler/items/${id}/receive`, {
       receivedWeightKg,
@@ -165,10 +222,12 @@ export const trackApi = {
 };
 export const ngoApi = {
   ngos: (city?: string) =>
-    get<{ ngos: Pick<User, "_id" | "name" | "address" | "avatarUrl">[] }>("/ngos", { city }).then(
-      (r) => r.ngos,
-    ),
-  needs: (p?: Params) => get<Paged<Need>>("/needs", p),
+    getOrEmpty<{ ngos: Pick<User, "_id" | "name" | "address" | "avatarUrl">[] }>(
+      "/ngos",
+      () => ({ ngos: [] }),
+      { city },
+    ).then((r) => r.ngos),
+  needs: (p?: Params) => getOrEmpty<Paged<Need>>("/needs", emptyPaged, p),
   createNeed: (b: {
     title: string;
     description?: string | undefined;
@@ -176,7 +235,7 @@ export const ngoApi = {
     quantity: number;
   }) => post<{ need: Need }>("/needs", b),
   closeNeed: (id: Id) => post(`/needs/${id}/close`),
-  donations: (p?: Params) => get<Paged<Donation>>("/donations", p),
+  donations: (p?: Params) => getOrEmpty<Paged<Donation>>("/donations", emptyPaged, p),
   donate: (b: { itemId: Id; ngoId: Id; needId?: Id | undefined; message?: string | undefined }) =>
     post<{ donation: Donation }>("/donations", b),
   respond: (id: Id, accept: boolean) => post(`/donations/${id}/respond`, { accept }),
@@ -184,7 +243,7 @@ export const ngoApi = {
   cancel: (id: Id) => post(`/donations/${id}/cancel`),
 };
 export const drivesApi = {
-  list: (p?: Params) => get<Paged<Drive>>("/drives", p),
+  list: (p?: Params) => getOrEmpty<Paged<Drive>>("/drives", emptyPaged, p),
   create: (b: {
     title: string;
     description?: string | undefined;
@@ -202,17 +261,40 @@ export const drivesApi = {
 
 // ---- Phase 6 ----
 export const rewardsApi = {
-  me: (page = 1) => get<RewardsMe>("/rewards/me", { page }),
+  me: (page = 1) =>
+    getOrEmpty<RewardsMe>(
+      "/rewards/me",
+      (p) => ({
+        points: 0,
+        level: { name: "Seedling", next: { name: "Sprout", at: 100 } },
+        badges: [],
+        rules: {
+          item_reported: 5,
+          first_item_bonus: 25,
+          pickup_completed: 20,
+          per_kg_recycled: 4,
+          item_donated: 30,
+          item_sold: 15,
+          post_created: 2,
+        },
+        ledger: emptyPaged(p),
+        redemptions: [],
+      }),
+      { page },
+    ),
   catalog: (all?: boolean) =>
-    get<{ rewards: Reward[] }>("/rewards/catalog", { all }).then((r) => r.rewards),
+    getOrEmpty<{ rewards: Reward[] }>("/rewards/catalog", () => ({ rewards: [] }), { all }).then(
+      (r) => r.rewards,
+    ),
   redeem: (rewardId: Id) =>
     post<{ redemption: { code: string; title: string }; points: number }>("/rewards/redeem", {
       rewardId,
     }),
   leaders: () =>
-    get<{ leaders: { name: string; points: number }[] }>("/rewards/leaderboard").then(
-      (r) => r.leaders,
-    ),
+    getOrEmpty<{ leaders: { name: string; points: number }[] }>(
+      "/rewards/leaderboard",
+      () => ({ leaders: [] }),
+    ).then((r) => r.leaders),
   create: (b: {
     title: string;
     description?: string | undefined;
@@ -232,7 +314,7 @@ export const rewardsApi = {
   ) => put(`/rewards/${id}`, b),
 };
 export const communityApi = {
-  posts: (p?: Params) => get<Paged<Post>>("/community/posts", p),
+  posts: (p?: Params) => getOrEmpty<Paged<Post>>("/community/posts", emptyPaged, p),
   create: (b: { kind: string; title: string; body: string }) =>
     post<{ post: Post }>("/community/posts", b),
   like: (id: Id) => post<{ liked: boolean; likeCount: number }>(`/community/posts/${id}/like`),
@@ -246,12 +328,77 @@ export const communityApi = {
 export const assistantApi = {
   ask: (message: string) => post<AssistantAnswer>("/assistant/ask", { message }),
   topics: () =>
-    get<{ topics: { id: string; title: string }[] }>("/assistant/topics").then((r) => r.topics),
+    getOrEmpty<{ topics: { id: string; title: string }[] }>(
+      "/assistant/topics",
+      () => ({ topics: [] }),
+    ).then((r) => (Array.isArray(r?.topics) ? r.topics : [])),
 };
 export const analyticsApi = {
-  me: () => get<Impact>("/analytics/me"),
-  platform: () => get<PlatformAnalytics>("/analytics/platform"),
-  summary: () => get<Summary>("/dashboard/summary"),
+  me: () =>
+    getOrEmpty<Impact>("/analytics/me", () => ({
+      totals: {
+        items: 0,
+        weightKg: 0,
+        recoveredItems: 0,
+        recoveredKg: 0,
+        co2KgAvoidedEstimate: 0,
+      },
+      byStatus: [],
+      byCategory: [],
+      monthly: [],
+      note: "CO2 figures are estimates based on recovered weight.",
+    })),
+  platform: () =>
+    getOrEmpty<PlatformAnalytics>("/analytics/platform", () => ({
+      users: [],
+      totals: {
+        users: 0,
+        items: 0,
+        weightKg: 0,
+        recoveredKg: 0,
+        co2KgAvoidedEstimate: 0,
+        verifiedFacilities: 0,
+        unverifiedFacilities: 0,
+        activeListings: 0,
+        donationsReceived: 0,
+        drivesCompleted: 0,
+      },
+      itemsByStatus: [],
+      byCategory: [],
+      monthlyItems: [],
+      monthlyPickups: [],
+      pickupFunnel: [],
+      topRecyclers: [],
+      note: "CO2 figures are estimates based on recovered weight.",
+    })),
+  summary: () =>
+    getOrEmpty<Summary>("/dashboard/summary", async () => {
+      const { data } = await api.get<{ user: User }>("/auth/me");
+      return {
+        role: data.user.role,
+        partnerVerified: data.user.partnerVerified,
+        points: 0,
+        items: {},
+        pickups: {},
+        donations: {},
+        drives: {},
+        offers: {},
+        activeListings: 0,
+        openPickups: 0,
+        facilities: 0,
+        incoming: 0,
+        received: 0,
+        processed: 0,
+        processedKg: 0,
+        rates: 0,
+        listingsInCity: 0,
+        openNeeds: 0,
+        pendingPartners: 0,
+        unverifiedFacilities: 0,
+        reportedPosts: 0,
+        users: 0,
+      };
+    }),
 };
 export const adminApi = {
   users: (p?: Params) => get<Paged<User>>("/admin/users", p),
