@@ -10,7 +10,7 @@ The platform aims to connect individuals, waste collectors, and recycling facili
 
 Our goal is to transform waste from an environmental problem into a valuable resource through technology and community participation.
 
-## *✨ Key Features*
+### *✨ Key Features*
 
 ### ♻️ Waste Management
 - Report waste-related issues.
