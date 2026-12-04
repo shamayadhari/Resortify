@@ -1,4 +1,4 @@
-# ♻️ Resortify – Smart Waste Management & Recycling Platform
+## ♻️ Resortify – Smart Waste Management & Recycling Platform
 
 > Making waste management smarter, recycling easier, and communities cleaner.
 
